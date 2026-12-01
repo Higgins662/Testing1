@@ -1,23 +1,23 @@
-ep	date	title	music	views	likes	comments	shares	saves	follows
-02	2026-11-23	Paid in Trinkets	music-box						
-14	2026-11-24	Cops Named It	music-box						
-15	2026-11-24	Turkeys in Trees	folk						
-36	2026-11-24	Runaway Balloons	music-box						
-18	2026-11-24	The Birdwatcher Spy	jazz						
-26	2026-11-24	The Broom Goblin	lo-fi						
-20	2026-11-25	Bathroom-Tile Rocket	ambient						
-23	2026-11-25	Rat's Nest Island	bossa nova						
-32	2026-11-25	The Mustache Joke	jazz						
-16	2026-11-26	The Car Alarm Bird	folk						
-19	2026-11-26	The First Bug	synthwave						
-40	2026-11-26	Bouncy Berries	ambient						
-39	2026-11-26	Wasp Face Cells	synthwave						
-41	2026-11-27	Starling Waves	folk						
-24	2026-11-27	See-Through Bear	lo-fi						
-38	2026-11-28	Almost Blue Monday	bossa nova						
-42	2026-11-28	Cat Smile	jazz						
-43	2026-11-28	Itchy Hair Darts	lo-fi						
-22	2026-11-29	Slime Engineer	synthwave						
-45	2026-11-29	Shell Included	ambient						
-17	2026-11-30	Gator & Croc	jazz						
-11	2026-12-01	The Goblin Metal	lo-fi						
+ep	date	title	music	views	likes	comments	shares	saves	follows	format	hook_card	lane
+02	2026-11-23	Paid in Trinkets	music-box							standard	no	nature/body
+14	2026-11-24	Cops Named It	music-box	188	3	1	0			standard	no	history/origin
+15	2026-11-24	Turkeys in Trees	folk	194	1	1	0			standard	no	nature/body
+36	2026-11-24	Runaway Balloons	music-box	159	2	1	0			standard	no	history/origin
+18	2026-11-24	The Birdwatcher Spy	jazz	127	2	0	0			standard	no	history/origin
+26	2026-11-24	The Broom Goblin	lo-fi	314	9	0	0			standard	no	history/origin
+20	2026-11-25	Bathroom-Tile Rocket	ambient	126	2	0	0			loop	no	history/origin
+23	2026-11-25	Rat's Nest Island	bossa nova	160	3	0	0			standard	no	history/origin
+32	2026-11-25	The Mustache Joke	jazz	341	3	1	0			standard	no	history/origin
+16	2026-11-26	The Car Alarm Bird	folk							loop	no	nature/body
+19	2026-11-26	The First Bug	synthwave	150	3	1	0			standard	no	history/origin
+40	2026-11-26	Bouncy Berries	ambient	1600	37	1	1			loop	no	nature/body
+39	2026-11-26	Wasp Face Cells	synthwave	1000	11	1	0			loop	no	nature/body
+41	2026-11-27	Starling Waves	folk	158	3	1	0			loop	yes	nature/body
+24	2026-11-27	See-Through Bear	lo-fi	1400	22	1	4			loop	yes	nature/body
+38	2026-11-28	Almost Blue Monday	bossa nova	123	2	1	0			loop	yes	history/origin
+42	2026-11-28	Cat Smile	jazz	156	2	1	0			loop	yes	nature/body
+43	2026-11-28	Itchy Hair Darts	lo-fi	1100	20	1	0			standard	yes	nature/body
+22	2026-11-29	Slime Engineer	synthwave	271	1	0	0			standard	yes	nature/body
+45	2026-11-29	Shell Included	ambient	129	1	1	0			loop	yes	nature/body
+17	2026-11-30	Gator & Croc	jazz	138	3	1	0			standard	yes	nature/body
+11	2026-12-01	The Goblin Metal	lo-fi							standard	yes	history/origin
