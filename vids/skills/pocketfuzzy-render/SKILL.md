@@ -17,7 +17,7 @@ Load the google-workspace skill before any Docs or Sheets write.
 
 Export the episode's pack doc with Drive `download_file_content` (exportMimeType `text/markdown`; the result is saved to a file), then run `python3 vids/tools/preflight.py <that file>` (it normalizes Google's export). Read the episode's row and fix before animating:
 - Hook WEAK, a dealbreaker, or LEANS ON TREND: rewrite it (preflight skill rules), re-score, and write the fix into the pack doc with `replaceAllText`.
-- Caption failures: fix the same way.
+- Caption or YouTube title failures, including a missing **YouTube title:** line (≤100 chars, aim for ≤70, no hashtags): fix the same way.
 - VO outside 20–30s: cut the slowest line or add one concrete detail. Aim for 20–24s.
 - Re-read the episode's **Never draw**, **Source** and **Accuracy guardrails**. Time-sensitive facts (prices, "this week", records, ages) get a web search today.
 Stop and report instead of rendering if the hook still scores under 60 or a fact can't be confirmed.
@@ -56,4 +56,4 @@ A render takes several minutes; run it in the foreground with a long timeout. Th
 - Commit `vids/render/epNN.py` and `epNN_lines.json` to `main` (never the MP4 or WAV files) with a short message.
 - Send the MP4 to the user with SendUserFile, one line of context (episode, length, voice, music).
 - Queue sheet: set the row's Status to `rendered`, fill Voice, Music, and Video (`<file name> (daily run <date>)`).
-- Give the user the episode's caption and pinned comment from the pack, ready to paste. Never post anything yourself.
+- Give the user the episode's caption, YouTube title and pinned comment from the pack, ready to paste. The caption is used on Instagram, TikTok and as the YouTube description; the pinned comment goes on all three. Never post anything yourself.

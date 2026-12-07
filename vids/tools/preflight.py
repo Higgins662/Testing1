@@ -5,6 +5,7 @@ Usage (VO length passes anywhere in the 20–30s range):
   python3 preflight.py pack.md [more_packs.md ...]      # check every episode in a pack
   python3 preflight.py --hook "Otters have pockets."    # score one hook (repeatable)
   python3 preflight.py --caption "Text #didyouknow #otters"
+  python3 preflight.py --title "Otters keep a favorite rock in a pocket"   # YouTube Shorts title
 The episode packs live in Google Docs (Drive > Vids), not in this repo:
   Pocketfuzzy Did You Know Pack (Vol 1)  https://docs.google.com/document/d/1HzbLPTaOeejR0k-ONxX-A7aXOp04THam7c__-Ut4SV8/edit
   Pocketfuzzy Did You Know Pack (Vol 2)  https://docs.google.com/document/d/19YzBiI2QKU7u8OH4YY1N59oFuxfshdqptdVvwB991q0/edit
@@ -17,7 +18,9 @@ import re, sys, statistics
 WPM = 150                      # house VO pace
 SHOT1_SECONDS = 4              # the hook has to land inside shot 1
 HASHTAG_CAP = 5                # Instagram's current per-post cap
-VISIBLE_CHARS = 125            # feed shows roughly this much before "more"
+VISIBLE_CHARS = 100            # TikTok's feed cuts near 100 chars before "more" (Instagram ~125)
+YT_TITLE_MAX = 100             # YouTube Shorts title hard limit
+YT_TITLE_TARGET = 70           # shows in full on most screens
 CAPTION_MAX = 2200
 MIN_SECONDS = 20               # house length range from the packs' global settings:
 MAX_SECONDS = 30               # anything from 20 to 30 seconds is fine
@@ -126,9 +129,19 @@ def lint_caption(cap):
     hit = [t for t in specific if stem(t) in text_stems or t.lower() in text_join]
     out.append(("SEARCH WORD", bool(hit) or not specific,
                 ("topic word in text: " + ", ".join(hit)) if hit else
-                ("none of " + ", ".join("#" + t for t in specific) + " appear as words; Instagram search reads caption text")))
+                ("none of " + ", ".join("#" + t for t in specific) + " appear as words; Instagram and TikTok search read caption text")))
     asks = any_re(CTA, text.lower())
     out.append(("ONE ASK", len(asks) <= 1, f"{len(asks)} call(s) to action"))
+    return out
+
+
+def lint_title(title):
+    """YouTube Shorts title: one line, hard cap 100 chars, hashtags go in the description."""
+    t = title.strip().strip('"“”')
+    out = [("YT LENGTH", len(t) <= YT_TITLE_MAX, f"{len(t)}/{YT_TITLE_MAX} chars"
+            + (f" (over {YT_TITLE_TARGET} gets cut off on small screens)" if YT_TITLE_TARGET < len(t) <= YT_TITLE_MAX else ""))]
+    out.append(("YT NO HASHTAGS", "#" not in t, "hashtags belong in the description (the caption), not the title"
+                if "#" in t else "clean"))
     return out
 
 
@@ -172,6 +185,7 @@ def parse_pack(path):
         card = re.search(r"\*\*Hook overlay:\*\*\s*(.+)", body)
         fmt = re.search(r"\*\*Format:\*\*\s*(\w+)", body)
         cap = re.search(r"\*\*Caption:\*\*\s*(.+)", body)
+        yt = re.search(r"\*{0,2}YouTube title:\*{0,2}\s*(.+)", body)
         length = re.search(r"\*\*Length:\*\*\s*~?(\d+)s", body)
         vo = re.search(r"### Voiceover script\n((?:>.*\n?)+)", body)
         vo_lines = [l.lstrip("> ").strip() for l in vo.group(1).splitlines()] if vo else []
@@ -179,6 +193,7 @@ def parse_pack(path):
                "card": card.group(1).strip() if card else None,
                "format": fmt.group(1).lower() if fmt else None,
                "caption": cap.group(1) if cap else None,
+               "yt_title": yt.group(1).strip() if yt else None,
                "target": int(length.group(1)) if length else None, "vo": vo_lines}
 
 
@@ -198,6 +213,10 @@ def report_pack(paths):
             if hs and (hs["rating"] != "STRONG" or hs["flags"]):
                 items.append(f"hook {hs['score']} {hs['rating']}: " + "; ".join(hs["flags"] + hs["notes"]))
             items += ["caption " + f for f in fails]
+            if not e.get("yt_title"):
+                items.append(f"YOUTUBE TITLE missing: add a **YouTube title:** line ({YT_TITLE_MAX} chars max, aim for {YT_TITLE_TARGET}, no hashtags)")
+            else:
+                items += ["youtube title " + f"{k}: {m}" for k, ok, m in lint_title(e["yt_title"]) if not ok]
             card_words = len(e["card"].split()) if e.get("card") else 0
             if not e.get("card"):
                 items.append("HOOK CARD missing: add a **Hook overlay:** line (2-6 words) shown from frame 0 to 3s")
@@ -243,7 +262,7 @@ def report_pack(paths):
 def main(argv):
     if not argv:
         print(__doc__); return
-    if argv[0] in ("--hook", "--caption"):
+    if argv[0] in ("--hook", "--caption", "--title"):
         it = iter(argv)
         for flag in it:
             val = next(it)
@@ -252,6 +271,9 @@ def main(argv):
                 print(f"{r['score']}/100 {r['rating']} · weakest {r['weakest']} · {r['props']}")
                 for x in r["flags"] + r["notes"]:
                     print("  -", x)
+            elif flag == "--title":
+                for k, ok, m in lint_title(val):
+                    print(f"  {'PASS' if ok else 'FAIL'} {k}: {m}")
             else:
                 for k, ok, m in lint_caption(val):
                     print(f"  {'PASS' if ok else 'FAIL'} {k}: {m}")

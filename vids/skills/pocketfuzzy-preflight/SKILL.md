@@ -9,13 +9,14 @@ Run this on a whole pack, a few episodes, or a single hook or caption, before sp
 
 ## Run the checks
 
-Write the script below to `preflight.py`. Then run one of:
+Use the repo's `vids/tools/preflight.py` (Higgins662/Testing1) when it's in the workspace: it's newer and also checks hook cards, Format lines and YouTube titles. Otherwise write the script below to `preflight.py`. Then run one of:
 - **A whole pack:** `python3 preflight.py vol1.md vol2.md` on the packs exported as Markdown. The packs are Google Docs in Drive > Vids: "Pocketfuzzy Did You Know Pack (Vol 1)" (doc ID `1HzbLPTaOeejR0k-ONxX-A7aXOp04THam7c__-Ut4SV8`) and "(Vol 2)" (`19YzBiI2QKU7u8OH4YY1N59oFuxfshdqptdVvwB991q0`). Later volumes go in the same folder, so find them by title with Drive search. Export each with Drive `download_file_content` and `exportMimeType: "text/markdown"`, then pass the saved files. The script reads Google's export format as-is.
-- **One item:** `python3 preflight.py --hook "…"` or `--caption "…"`. Both flags can repeat.
+- **One item:** `python3 preflight.py --hook "…"`, `--caption "…"` or (repo version) `--title "…"`. The flags can repeat.
 
 What it checks:
 - **Hook score (0–100).** Five properties, 20 points each: FRONTLOAD (subject first), FITS SHOT 1 (speakable in ~5s at 150 wpm), SPECIFIC (number or name), SURPRISE (breaks a belief or claims an extreme), OPEN LOOP (a second beat the payoff resolves). Filler openers ("Did you know", "Let's talk", "Hey", "Stop scrolling") are dealbreakers and cap the score at 40. Hooks that only make sense if you saw the news get a LEANS ON TREND flag.
-- **Caption lint.** The visible line before "more" must be ≤125 chars. At most 5 hashtags, including #didyouknow. A topic word from the hashtags must appear in the caption text, because Instagram search reads the text. At most one call to action. Total length ≤2,200.
+- **Caption lint.** Every episode posts to Instagram Reels, TikTok and YouTube Shorts. The **Caption** is pasted as the Instagram caption, the TikTok caption and the YouTube description. Its visible line before "more" must be ≤100 chars (TikTok cuts sooner than Instagram's 125). At most 5 hashtags, including #didyouknow. A topic word from the hashtags must appear in the caption text, because Instagram and TikTok search read the text. At most one call to action. Total length ≤2,200.
+- **YouTube title.** Each episode needs a `**YouTube title:**` line under its Caption: ≤100 chars (YouTube's hard limit), aim for ≤70 so it shows in full, topic word in the first 40, no hashtags (YouTube takes those from the description). Usually the hook in one line plus the episode's emoji.
 - **VO timing.** Script words at 150 wpm must land anywhere in the flexible 20–30s range. Per Vol 1's Retention playbook, aim for 20–24s: suggest a trim above 24s, but don't count it as a failure.
 - **Retention playbook (your judgment, not the script).** Check each episode against the playbook in Vol 1's Global settings: something is already moving in frame one, a bold 3–5 word hook overlay lands in the first 3 seconds, each beat has one short overlay, and the Format line fits the script: loop only when the hook works as the payoff and the last line leads back into it; otherwise standard, ending on the payoff.
 
@@ -27,6 +28,7 @@ Apply fixes in the pack's Google Doc, in place, with the Google Docs connector. 
 
 For each flagged item, give a ready-to-paste replacement:
 - **Hook rated WEAK or OK, or flagged LEANS ON TREND:** three rewrites using different formulas (myth flip, hidden origin, number shock, strange trait, used to, extreme). Re-score them and recommend one. Keep any rewrite true to the episode's source and accuracy guardrails.
+- **YouTube title missing or too long:** write one from the hook ("Poinsettias aren't red flowers. They're red leaves 🌺") and add it under the Caption line.
 - **SEARCH WORD fail:** rewrite the first line so the topic noun appears naturally, keeping the joke ("Sea otters: everyone needs a pocket rock 🦦").
 - **VO outside 20–30s:** if it's too long, cut the slowest line rather than speeding up the voice. If it's too short, add one concrete detail.
 - **HOOK CARD missing or not 2–6 words** (the repo's `vids/tools/preflight.py` flags it): write a 2–6 word card that stops the scroll with the sound off ("NOT A CAR.", "BATHROOM TILES?!") and add it to the pack as a **Hook overlay:** line. The renderer shows it from frame 0 to 3s.
@@ -61,7 +63,7 @@ import re, sys, statistics
 WPM = 150                      # house VO pace
 SHOT1_SECONDS = 4              # the hook has to land inside shot 1
 HASHTAG_CAP = 5                # Instagram's current per-post cap
-VISIBLE_CHARS = 125            # feed shows roughly this much before "more"
+VISIBLE_CHARS = 100            # TikTok's feed cuts near 100 chars before "more" (Instagram ~125)
 CAPTION_MAX = 2200
 MIN_SECONDS = 20               # house length range from the packs' global settings:
 MAX_SECONDS = 30               # anything from 20 to 30 seconds is fine

@@ -83,7 +83,7 @@ For each pick with status `idea`, write the full episode in the pack format and 
 - **Format:** a `**Format:** standard` or `**Format:** loop` line. Standard is the default. Loop only when the hook is a standalone surprising claim that the episode explains and the last line can lead back into it naturally. Keep loops to about 1 in 3 (look at the last few rendered rows) and never reuse the previous loop's lead-in wording.
 - **VO:** about 20–24s. Standard: the last line is the payoff. Loop: the last line leads into the hook.
 - **4–5 shots:** one line each, `n · time · visual · ON-SCREEN · sfx`. The style block is implied by Vol 1.
-- **The rest:** Never draw, Caption, Pinned comment (a question that invites replies), Source, and Accuracy guardrails.
+- **The rest:** Never draw, Caption, YouTube title, Pinned comment (a question that invites replies), Source, and Accuracy guardrails. Every video posts to Instagram, TikTok and YouTube Shorts: the Caption (first line ≤100 chars, ≤5 hashtags) serves Instagram, TikTok and the YouTube description; the **YouTube title:** line goes right under it, ≤100 chars (aim for ≤70), no hashtags.
 
 To append it:
 1. Write the markdown to a file.
@@ -95,7 +95,7 @@ Then set the queue row's Ep, Script in = Vol 3, Voice, Music, and Status `script
 
 ### 6. Preflight
 
-Run pocketfuzzy-preflight on each pick's pack: export the doc as markdown, then run `preflight.py`. Fix hooks, captions and VO length in the doc itself, then set Status to `checked`. Picks from Vol 1 or 2 get the same check.
+Run pocketfuzzy-preflight on each pick's pack: export the doc as markdown, then run `preflight.py`. Fix hooks, captions, YouTube titles and VO length in the doc itself, then set Status to `checked`. Picks from Vol 1 or 2 get the same check.
 
 ### 7. Render
 
@@ -118,7 +118,7 @@ Append a Runs row:
 - **Run notes** anything else in one line.
 
 Then end with a brief for the user of 8 lines at most:
-- what's ready to post today, in order, each with its caption and pinned comment;
+- what's ready to post today, in order, each with its caption, YouTube title and pinned comment;
 - what's new in the queue;
 - what needs them.
 
