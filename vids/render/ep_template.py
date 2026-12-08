@@ -36,6 +36,7 @@ lines, durs, starts, DUR = timeline(NAME, first=0.15, gap=0.24, tail=0.42 if LOO
 CHUNKS = chunks_from(lines, durs, starts, DUR, emph={0: []})                  # emph: words to highlight per line (UPPERCASE, with punctuation)
 END_TAG = DUR + 99 if LOOP else starts[-1] + durs[-1] + 0.35   # loop cuts have no end tag
 HOOK = 'HOOK WORDS HERE'                  # the pack's Hook overlay, 2-6 words: on screen from frame 0 to 3s
+SERIES = None                             # countdown episodes: ('12 Days of Weird Christmas', DAY, 12) from the pack's Series line
 
 # ------------------------------------------------------------ backgrounds (built once, copied per frame)
 SKY = downsample(bg_canvas([(0, (150, 200, 235)), (0.6, (210, 232, 240)), (1, (240, 226, 196))],
@@ -109,7 +110,7 @@ def s_last(tl, frame, sd):                # loop: ends on exactly frame 0; stand
 
 FNS = [s1, s2, s3, s4, s_last][-NS:] if NS < 5 else [s1, s2, s3, s4, s_last]
 SCENES = [(B[i], B[i + 1], fn) for i, fn in enumerate(FNS)]
-EP = Episode(NAME, SCENES, CHUNKS, DUR, END_TAG, loop=LOOP, hook=HOOK)
+EP = Episode(NAME, SCENES, CHUNKS, DUR, END_TAG, loop=LOOP, hook=HOOK, series=SERIES)
 
 def audio_plan():
     """SFX events: (sound, start_seconds, gain, pan -1..1). Events past DUR wrap to the start."""

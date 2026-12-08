@@ -281,7 +281,9 @@ def font(path, size):
     return _fc[k]
 
 HL = (255, 211, 107)
-def draw_caption(img, t, chunks, end_tag_at):
+FOLLOW_ASK = 'follow for a weird fact every day'
+
+def draw_caption(img, t, chunks, end_tag_at, series=None):
     d = ImageDraw.Draw(img)
     for c in chunks:
         if not (c['t0'] <= t < c['t1']): continue
@@ -326,8 +328,18 @@ def draw_caption(img, t, chunks, end_tag_at):
         u = ease_back(clamp((t - end_tag_at) / 0.35, 0, 1), 2.0)
         f = font(FONT_HAND, int(104 * max(0.2, u)))
         d.text((W / 2, 1375), 'pocketfuzzy', font=f, fill=(252, 240, 214), anchor='mm', stroke_width=8, stroke_fill=(24, 20, 30))
+        top, ask = 'did you know?', FOLLOW_ASK
+        if series:                                   # countdown episodes name the day and point at tomorrow's
+            name, day, total = series
+            top = f'day {day} of {total}'
+            if day < total:
+                ask = f'follow for day {day + 1} tomorrow'
         if t > end_tag_at + 0.3:
-            d.text((W / 2, 1290), 'did you know?', font=font(FONT_HAND, 46), fill=HL, anchor='mm', stroke_width=6, stroke_fill=(24, 20, 30))
+            d.text((W / 2, 1290), top, font=font(FONT_HAND, 46), fill=HL, anchor='mm', stroke_width=6, stroke_fill=(24, 20, 30))
+        if t > end_tag_at + 0.55:                    # follow card (house rule, Dec 7): ask for the follow on screen, never in the VO
+            v = ease_back(clamp((t - end_tag_at - 0.55) / 0.3, 0, 1), 1.8)
+            d.text((W / 2, 1478), ask, font=font(FONT_HAND, max(8, int(56 * v))), fill=(252, 240, 214), anchor='mm',
+                   stroke_width=6, stroke_fill=(24, 20, 30))
 
 def build_watermark():
     lay = Image.new('RGBA', (W, H), (0, 0, 0, 0))
@@ -359,7 +371,7 @@ def _wrap(text, fnt, maxw):
             lines.append(cur); cur = w
     return lines + ([cur] if cur else [])
 
-def draw_hook(img, text, t, dur, loop, y=300):
+def draw_hook(img, text, t, dur, loop, y=300, series=None):
     """Scroll-stopping hook card: fully visible on frame 0, held to HOOK_HOLD, and (loop cuts) back on
     for the last 0.45s so the loop seam shows the same card as frame 0."""
     if not text:
@@ -382,11 +394,19 @@ def draw_hook(img, text, t, dur, loop, y=300):
     for i, ln in enumerate(lines):
         d.text((548, y0 + i * lh + 8), ln, font=fnt, fill=(0, 0, 0), anchor='mm')                 # drop shadow
         d.text((540, y0 + i * lh), ln, font=fnt, fill=HL, anchor='mm', stroke_width=max(2, int(13 * u)), stroke_fill=OUT)
+    if series:                                       # countdown badge under the hook card, e.g. "12 DAYS OF WEIRD CHRISTMAS · DAY 3"
+        name, day, total = series
+        bf = font(FONT_CAP, max(8, int(44 * u)))
+        by = y0 + (len(lines) - 1) * lh + lh * 0.5 + 44 * u
+        d.text((544, by + 4), f'{name.upper()} · DAY {day}', font=bf, fill=(0, 0, 0), anchor='mm')
+        d.text((540, by), f'{name.upper()} · DAY {day}', font=bf, fill=(252, 248, 240), anchor='mm',
+               stroke_width=max(2, int(7 * u)), stroke_fill=OUT)
 
 class Episode:
-    def __init__(self, name, scenes, chunks, dur, end_tag_at, xf=0.34, loop=False, hook=None):
+    def __init__(self, name, scenes, chunks, dur, end_tag_at, xf=0.34, loop=False, hook=None, series=None):
         self.name, self.scenes, self.chunks, self.dur = name, scenes, chunks, dur
         self.end_tag_at, self.xf, self.loop, self.hook = end_tag_at, xf, loop, hook
+        self.series = series   # optional (name, day, total), e.g. ('12 Days of Weird Christmas', 3, 12)
         if not hook:
             print(f'WARNING {name}: no hook card (Episode(..., hook="2-5 WORDS")); house rule is a hook on screen in the first 3s',
                   file=sys.stderr)
@@ -405,9 +425,10 @@ class Episode:
     def render(self, frame):
         t = frame / FPS
         img = self.scene_frame(t, frame).convert('RGBA')
-        draw_hook(img, self.hook, t, self.dur, self.loop)
-        draw_caption(img, t, self.chunks, self.end_tag_at)
-        img.alpha_composite(WATERMARK)
+        draw_hook(img, self.hook, t, self.dur, self.loop, series=self.series)
+        draw_caption(img, t, self.chunks, self.end_tag_at, series=self.series)
+        if t < self.end_tag_at:                      # the end card shows the name big, so the corner watermark steps aside
+            img.alpha_composite(WATERMARK)
         arr = np.asarray(img.convert('RGB')).astype(np.float32)
         arr = arr * VIG * WARM + GRAIN[(frame // 2) % len(GRAIN)]
         if not self.loop:   # loop episodes skip the fade so the last frame flows into the first
