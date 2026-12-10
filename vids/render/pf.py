@@ -258,6 +258,9 @@ def fuzz_sprites(mood='happy'):
 def timeline(ep, first=0.35, gap=0.28, gaps=None, tail=2.3):
     durs = json.load(open(os.path.join(HERE, f'{ep}_durs.json')))
     lines = json.load(open(os.path.join(HERE, f'{ep}_lines.json')))
+    gp = os.path.join(HERE, f'{ep}_gaps.json')
+    if gaps is None and os.path.exists(gp):      # tts_lines.py (Dec 9) keeps the take's natural pauses
+        gaps = {int(i): g for i, g in json.load(open(gp)).items()}
     starts = []; t = first
     for i, d in enumerate(durs):
         starts.append(round(t, 3))
