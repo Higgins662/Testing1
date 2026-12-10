@@ -107,7 +107,21 @@ def flutter(dur=0.8):
     n = int(dur * SR); t = np.arange(n) / SR
     return lp(rng.normal(0, 1, n), 1500) * (0.5 + 0.5 * np.sin(2 * np.pi * 14 * t)) ** 3 * np.sin(np.pi * t / dur) * 0.5
 
-def build(dur, cues, sfx_events, out, melody='A', music_gain=0.5, style=None, loop=False):
+def peaking(x, f0, gain_db, q=0.7):
+    """RBJ peaking EQ along axis 0 (mono or stereo)."""
+    from scipy.signal import lfilter
+    A = 10 ** (gain_db / 40); w = 2 * np.pi * f0 / SR; al = np.sin(w) / (2 * q)
+    b = np.array([1 + al * A, -2 * np.cos(w), 1 - al * A]); a = np.array([1 + al / A, -2 * np.cos(w), 1 - al / A])
+    return lfilter(b / a[0], a / a[0], x, axis=0).astype(np.float32)
+
+# Music EQ (Dec 9): folk and bossa nova put about half their energy in the voice band (0.8-4 kHz),
+# so the music always gets a wide dip there, and a deeper one while someone is talking.
+VOICE_BAND_HZ = 2200
+MUSIC_DIP_DB = -4.0          # always
+MUSIC_DIP_UNDER_VO_DB = -9.0 # while the voiceover is speaking
+MUSIC_DUCK = 0.66            # broadband duck under the voice (was 0.62)
+
+def build(dur, cues, sfx_events, out, melody='A', music_gain=0.45, style=None, loop=False):
     """style: one of pf_music.ROTATION (preferred). melody: legacy music-box fallback.
     loop: no music fades; the music's tail is crossfaded into its head and sound effects that
     run past the end wrap to the start, so the file repeats seamlessly."""
@@ -156,7 +170,10 @@ def build(dur, cues, sfx_events, out, melody='A', music_gain=0.5, style=None, lo
     e = ee[P:]
     e = np.clip(e / 0.15, 0, 1)
     mix = np.zeros((N, 2), np.float32)
-    mix += mus2 * music_gain * (1 - 0.62 * e)[:, None]
+    light = peaking(mus2, VOICE_BAND_HZ, MUSIC_DIP_DB)
+    deep = peaking(mus2, VOICE_BAND_HZ, MUSIC_DIP_UNDER_VO_DB)
+    mus2 = light * (1 - e)[:, None] + deep * e[:, None]          # dip deepens as the voice comes in
+    mix += mus2 * music_gain * (1 - MUSIC_DUCK * e)[:, None]
     mix += sfx * 0.75 * (1 - 0.35 * e)[:, None]
     mix[:, 0] += vo; mix[:, 1] += vo
     mix = mix / np.abs(mix).max() * 0.89
