@@ -126,7 +126,7 @@ def pack_meta(paths):
     for p in paths:
         txt = normalize(open(p, encoding="utf-8").read())
         for m in re.finditer(r"^\| (\d{2}) \| ([^|]+?) \| \*{0,2}(\w+)\*{0,2}[^|]*\|", txt, re.M):
-            if m.group(3) in {"Michael", "Puck", "George", "Lewis", "Heart", "Emma"}:
+            if m.group(3) in {"Michael", "Puck", "George", "Lewis", "Heart", "Emma", "Fenrir", "Bella"}:
                 meta.setdefault(m.group(1), {})["voice"] = m.group(3)
         for m in re.finditer(r"^\| (\d{2}) \| ([^|]+) \| ([^|]+) \| ([^|]+) \|", txt, re.M):
             ep, title, c3, c4 = (x.strip() for x in m.groups())
