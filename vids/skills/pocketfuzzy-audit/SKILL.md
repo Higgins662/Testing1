@@ -13,7 +13,7 @@ Turns posting results into decisions for the next pack. Run it weekly, or after 
 - **Gates (working targets, not platform thresholds):** 70%+ viewed vs. swiped; average percentage viewed 100%+ under 20s and 85%+ for 20-35s; 5+ sends and 30+ likes per 1,000 views.
 - **Judge on day 2,** not day 1.
 - **3x rule:** any video at 3x the account median or more gets 2-3 follow-ups in the same topic family and format within a week (put them in the queue).
-- **Compare** template v2 vs older episodes, the three flavors (body facts, holiday myth-flip, animal abilities), the Puck one-voice test (Dec 12-26), and Trial Reel hook A vs B.
+- **Compare** template v2 vs older episodes, the three flavors (body facts, holiday myth-flip, animal abilities), the Fenrir one-voice test (Dec 12-26), and Trial Reel hook A vs B.
 - **Revive** videos that held viewers but stalled after 4-6 weeks with a new hook and frame one; never repost an identical file.
 - Targets: end of January, a 3,000-5,000 Instagram median, a 20,000+ video and 1,000 followers.
 

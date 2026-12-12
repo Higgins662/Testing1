@@ -13,7 +13,7 @@ Eric's Google Doc "Pocketfuzzy Growth Strategy (100K to 1M)" (id 1Hdue6Ol6EmYYW9
 - **One strong video a day.** One main video per posting day; a second only when both scripts score 7+ on the topic filter. Every main video also gets a Trial Reel hook B cut (see pocketfuzzy-render).
 - **Topic filter before scripting:** score Familiar, Picture, Feeling, Send target, Question 0-2 each; make only 7+/10. Write `**Topic score:** F_ P_ E_ S_ Q_ = N/10` in the pack. Weight toward the body, food, pets and common animals, everyday objects, and holidays in window.
 - **Template v2** (`**Template:** v2` in the pack): frame one is the payoff image already moving with a 2-4 word overlay; the hook asks a why or how and never gives the answer; setup, then a **but** (complication or second surprise), then the answer, then the exit. Loops 12-18s, story episodes 25-35s. Say the topic keyword in the first seconds.
-- **One voice test, Dec 12-26:** every new render uses Puck (`am_puck en-us`).
+- **One voice test, Dec 12-26:** every new render uses Fenrir (`am_fenrir en-us`); Bella (`af_bella en-us`) is the female voice to try after it.
 - **Flavors:** tag each episode body facts, holiday myth-flip or animal abilities (`**Flavor:**`), about 10 of each.
 - **Follow-ups:** a video at 3x the median or more (about 3,000+ Instagram views by day 2) gets 2-3 follow-ups in the same family within the week, ahead of evergreen picks.
 - Vary structures and shot lists day to day (YouTube's inauthentic-content rules target same-template videos at volume). Original animation only.

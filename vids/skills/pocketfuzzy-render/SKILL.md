@@ -11,7 +11,7 @@ Turns one scripted episode into a finished 1080×1920 MP4. Preflight always runs
 
 - **Frame one** is the payoff image, already moving, with the 2-4 word hook card. Never open on the Fuzz peeking from a pocket. pf.py adds a small corner Fuzz bottom-left during the hook (`CORNER_FUZZ = 'shock'` or `'happy'` in the episode script); keep it. The Fuzz reacts in the last scene.
 - **Length by format:** loops 12-18s, story episodes 25-35s. tts_lines.py prints the VO total and warns outside those ranges.
-- **Voice:** Puck (`am_puck en-us`) on every new render during the Dec 12-26 one-voice test.
+- **Voice:** Fenrir (`am_fenrir en-us`) on every new render during the Dec 12-26 one-voice test.
 - **Trial Reel hook B (every main video):** from the pack's `**Trial hook B:**`, copy epNN_lines.json to epNNb_lines.json with only line 0 changed and epNN.py to epNNb.py with NAME='epNNb' and HOOK set to the B overlay; voice it and render it as pocketfuzzy_epNN_slug_trialB.mp4 (Instagram Trial Reels, shown to non-followers first). Commit both scripts. Hand over both files and say which is B.
 
 **Where things live**
