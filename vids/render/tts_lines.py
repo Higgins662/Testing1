@@ -21,11 +21,31 @@ from kokoro_onnx import Kokoro
 
 args = [a for a in sys.argv[1:] if not a.startswith('--')]
 LEGACY = '--legacy' in sys.argv
+CHECK = '--check' in sys.argv     # print how Kokoro will pronounce each line, then exit (no audio)
 ep, voice, lang = args[0], args[1], args[2]
 sp = float(args[3]) if len(args) > 3 else (1.0 if LEGACY else 1.05)
 k = Kokoro('/home/claude/tts/kokoro-v1.0.onnx', '/home/claude/tts/voices-v1.0.bin')
 lines = json.load(open(f'{ep}_lines.json'))
 N = len(lines)
+
+# Pronunciation guard (Dec 12): Kokoro already says most real words right ("mistletoe" -> mˈɪsəltˌoʊ).
+# A home-made respelling can make it worse ("Missle-toe" came out "miss-LEE-toe"), so only respell a word
+# after checking it with --check, and keep proven fixes here. Keys are matched case-insensitively.
+RESPELL = {
+    'missle-toe': 'mistletoe', 'missel-toe': 'mistletoe', 'missletoe': 'mistletoe',   # undo bad respellings
+    'phaethon': 'Fay-a-thon',
+}
+import re as _re
+def fix_say(t):
+    for bad, good in RESPELL.items():
+        t = _re.sub(r'(?i)\b' + _re.escape(bad) + r'\b', good, t)
+    return t
+for l in lines:
+    l['say'] = fix_say(l['say'])
+if CHECK:
+    for i, l in enumerate(lines):
+        print(i, l['say']); print('   ', k.tokenizer.phonemize(l['say'], lang=lang))
+    sys.exit()
 PAYOFF_BEAT = 0.22        # extra pause before the last line
 GAP_MIN, GAP_MAX = 0.12, 0.7
 
