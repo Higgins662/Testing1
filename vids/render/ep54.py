@@ -1,4 +1,4 @@
-"""Ep 54 Rock Crumbs (standard): the Geminid meteor shower comes from a rocky asteroid, 3200 Phaethon (about 5 km wide),
+"""Ep 54 Rock Crumbs (standard, template v2, re-made Dec 12 with Puck): the Geminid meteor shower comes from a rocky asteroid, 3200 Phaethon (about 5 km wide),
 not from an icy comet like most showers. Phaethon swings much closer to the sun than Mercury and bakes past 1,000°F;
 scientists think that heat may crack bits loose. Peak night Dec 13-14, 2026.
 Source: NASA Science "Geminids"; Li & Jewitt 2013 (arXiv 1304.1430); EarthSky / The Conversation (Suttle, Sep 2024);
@@ -8,16 +8,20 @@ from PIL import Image, ImageDraw
 from pf import *
 
 NAME = 'ep54'
-STYLE = 'folk'
+STYLE = 'bossa'
 FORMAT = 'standard'
 LOOP = FORMAT == 'loop'
-lines, durs, starts, DUR = timeline(NAME, first=0.15, gap=0.22, gaps={0: 0.14, 4: 0.08},
-                                    tail=0.42 if LOOP else 2.3)
-CHUNKS = chunks_from(lines, durs, starts, DUR, emph={0: ['GEMINIDS', "AREN'T"], 1: ['ROCK.'], 2: ['COMETS.'],
-                                                    3: ['ROCKY', 'ASTEROID'], 4: ['MERCURY,'], 5: ['THOUSAND'],
-                                                    6: ['MAY'], 7: ['ROCK', 'CRUMBS.']})
+import json as _json, os as _os
+_gp = _os.path.join(HERE, f'{NAME}_gaps.json')
+_g = {int(k): v for k, v in _json.load(open(_gp)).items()} if _os.path.exists(_gp) else {}
+_g[2] = _g.get(2, 0.2) + 0.3                     # a beat before the "but"
+lines, durs, starts, DUR = timeline(NAME, first=0.15, gaps=_g, tail=0.42 if LOOP else 2.3)
+CHUNKS = chunks_from(lines, durs, starts, DUR, emph={0: ['GEMINID', "ISN'T", 'STRANGER.'], 1: ['COMETS.'],
+                                                    2: ['ROCKY', 'ASTEROID'], 3: ['BUT', 'ROCK'], 4: ['MERCURY,', 'THOUSAND'],
+                                                    5: ['MAY', 'CRACK'], 6: ['BAKED', 'ROCK.']})
 END_TAG = DUR + 99 if LOOP else starts[-1] + durs[-1] + 0.52
-HOOK = 'NOT A COMET.'
+HOOK = "GEMINIDS AREN'T COMET DUST"
+CORNER_FUZZ = 'shock'
 
 ROCKC = (138, 128, 132)
 ROCK_D = (98, 90, 98)
@@ -219,24 +223,26 @@ def shower(img, t, rate=1.0, ang=128, period=1.1, length=300):
         meteor(img, x, y, ang, length, life, width=6)
 
 # ------------------------------------------------------------ scenes
-B = [0, starts[2] - 0.12, starts[3] - 0.12, starts[4] - 0.12, starts[6] - 0.12, starts[7] - 0.12, DUR]
+B = [0] + [starts[i] - 0.12 for i in range(1, 7)] + [DUR]
 
 def snow_scene(img, tl, frame, rate=1.0, fuzz_shock=False, bounce=0.0):
     shower(img, tl, rate)
     fuzz_post(img, 880, 1330, frame, tl, s=0.4, shock=fuzz_shock, bounce=bounce)
 
-def s1(tl, frame, sd):        # HOOK: snowy night, meteors zip across, a lumpy rock tumbles up top shedding crumbs
-    img = SNOWN.copy()
-    rx, ry = 300 + 30 * math.sin(tl * 0.8), 640 + 14 * math.sin(tl * 1.3)
-    for k in range(7):                                                  # crumbs drifting off behind the rock
-        f = ((tl * 0.6 + k / 7) % 1)
-        paste(img, CRUMB[boil(frame, off=k)], rx + 120 + 380 * f, ry + 60 + 260 * f, 0.9 * (1 - 0.6 * f), rot=200 * f)
-    shower(img, tl, 1.0)
-    paste(img, ROCK[boil(frame)], rx, ry, 0.95, rot=12 * math.sin(tl * 1.1) + tl * 8)
-    fuzz_post(img, 880, 1330, frame, tl, s=0.4, shock=tl < 2.2)
-    if tl > 3.05:
-        overlay(img, 'ROCK CRUMBS', ease_back(seg(tl, 3.05, 3.35)))
-    return camera(img, lerp(1.12, 1.0, ease(seg(tl, 0, sd))), 540, 900)
+def s1(tl, frame, sd):        # FRAME ONE (v2): the payoff already moving: a baked, cracking rock sheds glowing crumbs
+    img = SNOWN.copy()              # that streak down as shooting stars over the snowy hills; the corner Fuzz is added by pf
+    rx, ry = 360 + 40 * math.sin(tl * 0.8), 700 + 16 * math.sin(tl * 1.3)
+    glow(img, rx, ry, 200, (255, 140, 60), 0.4 + 0.08 * math.sin(tl * 5))
+    for k in range(9):                                                  # hot crumbs falling off and becoming streaks
+        f = ((tl * 0.55 + k / 9) % 1)
+        cx, cy = rx + 90 + 420 * f + 30 * math.sin(k), ry + 70 + 420 * f
+        if f < 0.45:
+            paste(img, HCRUMB[boil(frame, off=k)], cx, cy, 1.0 * (1 - 0.8 * f), rot=260 * f)
+        else:
+            meteor(img, cx, cy, 45, 220, (f - 0.45) / 0.55, width=6)
+    shower(img, tl, 0.67)
+    paste(img, ROCK_CR[boil(frame)], rx, ry, 1.05, rot=10 * math.sin(tl * 1.1) + tl * 6)
+    return camera(img, lerp(1.1, 1.0, ease(seg(tl, 0, sd))), 540, 900)
 
 def s2(tl, frame, sd):        # MOST = COMETS: a fluffy icy comet drifts past sprinkling glitter
     img = SPACE.copy()
@@ -262,10 +268,10 @@ def s3(tl, frame, sd):        # ROCKY, 5 KM: the lumpy rock spins slowly, a rule
     overlay(img, 'ROCKY · 5 KM', ease_back(seg(tl, 0.25, 0.55)))
     return img
 
-def s4(tl, frame, sd):        # CLOSER THAN MERCURY, 1,000°F+: the rock swoops in along its oval, glows, thermometer shoots up
+def s5o(tl, frame, sd):       # CLOSER THAN MERCURY, 1,000°F+: the rock swoops in along its oval, glows, thermometer shoots up
     img = ORBIT.copy()
     d = ImageDraw.Draw(img)
-    t5 = starts[5] - B[3]                                               # line 5 ("bakes...") starts here
+    t5 = (starts[4] - B[4]) + durs[4] * 0.5                            # "and bakes..." about halfway through line 4
     E = lerp(-2.0, 0.25, ease(seg(tl, 0.0, t5 + 0.2)))
     E += 0.06 * math.sin(tl * 2) * seg(tl, t5 + 0.2, sd)
     x, y = orbit_pt(E)
@@ -306,7 +312,7 @@ def s4(tl, frame, sd):        # CLOSER THAN MERCURY, 1,000°F+: the rock swoops 
         overlay(img, '1,000°F+', ease_back(seg(tl, t5 - 0.02, t5 + 0.28)), size=120)
     return img
 
-def s5(tl, frame, sd):        # MAY CRACK: the glowing rock gets cracks and crumbs pop off; a MAYBE tag swings in
+def s6c(tl, frame, sd):       # MAY CRACK: the glowing rock gets cracks and crumbs pop off; a MAYBE tag swings in
     img = SPACE.copy()
     glow(img, 540, 880, 330, (255, 130, 60), 0.45 + 0.1 * math.sin(tl * 6))
     cr = tl > 0.5
@@ -328,40 +334,56 @@ def s5(tl, frame, sd):        # MAY CRACK: the glowing rock gets cracks and crum
     overlay(img, 'MAY CRACK', ease_back(seg(tl, 0.2, 0.5)))
     return img
 
-def s6(tl, frame, sd):        # DEC 13: back to the snowy night, the crumbs streak down as shooting stars; the Fuzz bounces
+def s4(tl, frame, sd):        # BUT: comets leave dusty trails; a plain rock shouldn't. The rock looks puzzled, a ? pops
+    img = SPACE.copy()
+    u = seg(tl, 0, sd)
+    cx = lerp(-160, 1250, ease(u)); cy = 520
+    for k in range(10):
+        age = (tl * 1.4 + k / 10) % 1
+        sparkle(img, cx - 220 - 360 * age, cy + 40 * math.sin(k * 1.7) + 70 * age, 16 * (1 - age), color=(200, 230, 255))
+    paste(img, COMET[boil(frame)], cx, cy, 0.7, rot=-4)
+    paste(img, ROCK[boil(frame)], 540, 1040 + 10 * math.sin(tl * 2), 1.5, rot=4 * math.sin(tl * 1.4))
+    q = ease_back(seg(tl, 0.5, 0.85))
+    if q > 0.02:
+        ImageDraw.Draw(img).text((820, 830), '?', font=font(FONT_CAP, int(190 * q)), fill=HL, anchor='mm',
+                                 stroke_width=10, stroke_fill=OUT)
+    overlay(img, "ROCKS DON'T SHED", ease_back(seg(tl, 0.15, 0.45)), size=96)
+    return img
+
+def s7(tl, frame, sd):        # PAYOFF + Fuzz reacts: DEC 13: back to the snowy night, the crumbs streak down as shooting stars; the Fuzz bounces
     img = SNOWN.copy()
     shower(img, tl * 1.1, 1.0, length=360)
     c = ease_back(seg(tl, 0.9, 1.25))
     if c > 0.02:
         paste(img, CAL[boil(frame)], 330, 1010, 1.0 * c, rot=-6)
-    fuzz_post(img, 880, 1330, frame, tl, s=0.42, bounce=abs(math.sin(tl * 4.4)) * 26 * seg(tl, 1.2, 1.6))
-    overlay(img, 'DEC 13', ease_back(seg(tl, 0.25, 0.55)), size=120)
+    fuzz_post(img, 860, 1340, frame, tl, s=0.56, shock=tl < 1.0, bounce=abs(math.sin(tl * 4.4)) * 26 * seg(tl, 1.0, 1.4))
+    overlay(img, 'ROCK CRUMBS', ease_back(seg(tl, 0.25, 0.55)), size=116)
     return camera(img, lerp(1.0, 1.06, ease(seg(tl, 0, sd))), 540, 1000)
 
-SCENES = [(B[i], B[i + 1], fn) for i, fn in enumerate([s1, s2, s3, s4, s5, s6])]
-EP = Episode(NAME, SCENES, CHUNKS, DUR, END_TAG, loop=LOOP, hook=HOOK)
+SCENES = [(B[i], B[i + 1], fn) for i, fn in enumerate([s1, s2, s3, s4, s5o, s6c, s7])]
+EP = Episode(NAME, SCENES, CHUNKS, DUR, END_TAG, loop=LOOP, hook=HOOK, corner_fuzz=CORNER_FUZZ)
 
 def audio_plan():
     import pf_audio as A
-    sfx = [(A.wind(3.0), 0.0, 0.12, 0), (A.whoosh(0.6), 0.1, 0.3, -0.3), (A.sparkles(), 0.4, 0.25, 0.2),
-           (A.rustle(0.4), 0.2, 0.35, 0.5), (A.whoosh(0.6, False), 1.3, 0.22, 0.3), (A.whoosh(0.6), 2.4, 0.2, -0.2),
-           (A.pop(), 3.05, 0.35, 0)]
-    sfx += [(A.wind(2.2), B[1] + 0.1, 0.22, -0.3), (A.chime(1318.5), B[1] + 0.5, 0.25, 0), (A.sparkles(), B[1] + 1.2, 0.25, 0.3)]
+    sfx = [(A.wind(3.0), 0.0, 0.12, 0), (A.sparkles(), 0.1, 0.3, 0.2), (A.whoosh(0.6), 0.3, 0.3, 0.3),
+           (A.pop(), 0.6, 0.25, -0.2), (A.whoosh(0.6, False), 1.4, 0.22, 0.3), (A.pop(), 1.9, 0.22, 0.1),
+           (A.whoosh(0.6), 2.5, 0.2, -0.2)]
+    sfx += [(A.wind(2.0), B[1] + 0.1, 0.22, -0.3), (A.chime(1318.5), B[1] + 0.4, 0.25, 0)]
     sfx += [(A.pop(), B[2] + 0.2, 0.4, 0), (A.thud(), B[2] + 0.35, 0.35, 0)]
     rt = B[2] + (B[3] - B[2]) * 0.45
     for k in range(6):
         sfx.append((A.tick(1000 + 60 * k, 0.04, 0.4), rt + 0.05 + k * 0.08, 0.18, -0.4 + k * 0.15))
-    t5 = starts[5]
-    sfx += [(A.whoosh(1.4), B[3] + 0.2, 0.3, -0.3), (A.pop(), B[3] + 0.25, 0.3, 0)]
+    sfx += [(A.whoosh(1.2), B[3] + 0.05, 0.28, -0.4), (A.boing(), B[3] + 0.55, 0.4, 0.3)]
+    t5 = starts[4] + durs[4] * 0.5
+    sfx += [(A.whoosh(1.4), B[4] + 0.2, 0.3, -0.3)]
     for k in range(8):
         sfx.append((A.tick(900 + 90 * k, 0.04, 0.4), t5 + 0.15 + k * 0.13, 0.18, 0.4))
     sfx += [(A.chime(1568.0), t5 + 1.3, 0.25, 0.4)]
-    sfx += [(A.thud(), B[4] + 0.5, 0.45, 0)]
+    sfx += [(A.thud(), B[5] + 0.5, 0.45, 0)]
     for k in range(6):
-        sfx.append((A.pop(), B[4] + 0.6 + k * 0.22, 0.25, -0.5 + k * 0.2))
-    sfx += [(A.rustle(0.5), B[4] + (B[5] - B[4]) * 0.4, 0.3, 0.4)]
-    sfx += [(A.whoosh(0.6), B[5] + 0.1, 0.25, -0.2), (A.sparkles(), B[5] + 0.3, 0.3, 0), (A.pop(), B[5] + 0.95, 0.4, -0.3),
-            (A.chime(1046.5), B[5] + 1.0, 0.3, 0), (A.sparkles(), B[5] + 1.8, 0.25, 0.3)]
+        sfx.append((A.pop(), B[5] + 0.6 + k * 0.22, 0.25, -0.5 + k * 0.2))
+    sfx += [(A.whoosh(0.6), B[6] + 0.1, 0.25, -0.2), (A.sparkles(), B[6] + 0.3, 0.3, 0), (A.pop(), B[6] + 0.95, 0.4, -0.3),
+            (A.chime(1046.5), B[6] + 1.0, 0.3, 0), (A.sparkles(), B[6] + 1.8, 0.25, 0.3)]
     cues = [(f'/home/claude/eps/{NAME}_vo_{i}.wav', s) for i, s in enumerate(starts)]
     return cues, sfx
 
