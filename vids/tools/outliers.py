@@ -148,7 +148,8 @@ def pack_meta(paths):
     return meta
 
 
-METRICS = {"views", "likes", "comments", "shares", "saves", "follows", "date", "url", "ep", "hook", "title", "reach"}
+METRICS = {"views", "likes", "comments", "shares", "saves", "follows", "date", "url", "ep", "hook", "title", "reach",
+           "yt_viewed_pct", "yt_apv_pct", "ig_avg_watch_s", "ig_skip_pct", "sends_per_1k", "likes_per_1k"}
 
 
 def audit(path, packs):
