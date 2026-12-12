@@ -7,6 +7,13 @@ description: "Make a finished Pocketfuzzy video (standard or loop cut, per the p
 
 Turns one scripted episode into a finished 1080×1920 MP4. Preflight always runs first. Start right away.
 
+## Growth playbook (Dec 12): overrides older rules below
+
+- **Frame one** is the payoff image, already moving, with the 2-4 word hook card. Never open on the Fuzz peeking from a pocket. pf.py adds a small corner Fuzz bottom-left during the hook (`CORNER_FUZZ = 'shock'` or `'happy'` in the episode script); keep it. The Fuzz reacts in the last scene.
+- **Length by format:** loops 12-18s, story episodes 25-35s. tts_lines.py prints the VO total and warns outside those ranges.
+- **Voice:** Puck (`am_puck en-us`) on every new render during the Dec 12-26 one-voice test.
+- **Trial Reel hook B (every main video):** from the pack's `**Trial hook B:**`, copy epNN_lines.json to epNNb_lines.json with only line 0 changed and epNN.py to epNNb.py with NAME='epNNb' and HOOK set to the B overlay; voice it and render it as pocketfuzzy_epNN_slug_trialB.mp4 (Instagram Trial Reels, shown to non-followers first). Commit both scripts. Hand over both files and say which is B.
+
 **Where things live**
 - Repo `Higgins662/Testing1`, folder `vids/`: `render/` holds the pipeline (pf.py, pf_audio.py, pf_music.py, tts_lines.py, render.sh, setup.sh, ep_template.py and every past episode script). `tools/` holds preflight.py, outliers.py and doc_append.py. If the repo isn't in the workspace, attach it (add_repo, push access) and clone it.
 - Pack docs, Google Docs in Drive > Vids: Vol 1 `1HzbLPTaOeejR0k-ONxX-A7aXOp04THam7c__-Ut4SV8`, Vol 2 `19YzBiI2QKU7u8OH4YY1N59oFuxfshdqptdVvwB991q0`, Vol 3 `1wCnpMhK70CSkXnAkmreZz-4uyQddc-XiOSG7eBUHadw` (new episodes from Ep 38 on).

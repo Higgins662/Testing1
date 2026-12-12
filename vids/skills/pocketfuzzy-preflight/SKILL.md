@@ -7,6 +7,10 @@ description: "Check Pocketfuzzy episodes before generating or posting: scores ho
 
 Run this on a whole pack, a few episodes, or a single hook or caption, before spending generator credits or posting. Start right away.
 
+## Growth playbook (Dec 12): template v2 checks
+
+Use the repo's vids/tools/preflight.py. For episodes marked `**Template:** v2` it also flags: a missing or sub-7 `**Topic score:**` (Familiar, Picture, Feeling, Send target, Question, 0-2 each), a missing `**Trial hook B:**`, a missing `**Flavor:**`, a hook card outside 2-4 words, no "but" beat between setup and answer, and VO length outside the format's range (loops about 9-16s of VO, stories about 21-32s). Judge by hand whether the hook gives the answer away: it should leave a why or how that the last line answers.
+
 ## Run the checks
 
 Use the repo's `vids/tools/preflight.py` (Higgins662/Testing1) when it's in the workspace: it's newer and also checks hook cards, Format lines and YouTube titles. Otherwise write the script below to `preflight.py`. Then run one of:

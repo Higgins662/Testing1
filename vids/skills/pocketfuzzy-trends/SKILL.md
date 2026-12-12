@@ -37,6 +37,7 @@ Drop or flag any candidate that fails one of these:
 - **True and sourceable:** a primary or reputable source exists. Note the guardrail wording ("up to", "one study found").
 - **Tone:** real harm or death means a gentle tone and a kindness card. Otherwise skip it.
 - **Not a repeat** of any episode already in the packs, including Ep 13 (hippo), which was cut.
+- **Topic filter (growth playbook, Dec 12):** score 0-2 each on Familiar (nearly everyone has seen, eaten, touched or celebrated it), Picture (the surprise shows in one frame without words), Feeling (gross, awe, cute or "wait, what"), Send target (you can finish "send this to the friend who…") and Question (the hook leaves a why or how). Keep only 7+/10 and show the score on the shortlist. Favor the body, food, pets and common animals, everyday objects, and holidays in their window; niche history, name origins and tech only when they hang on an object nearly everyone owns.
 
 ## Step 4: Output
 
