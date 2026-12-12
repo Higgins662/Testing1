@@ -175,6 +175,36 @@ def normalize(txt):
     txt = "\n".join(out)
     return re.sub(r"(### Voiceover script)\n\n>", r"\1\n>", txt)
 
+# ---- Template v2 (growth playbook, Dec 12): only episodes marked **Template:** v2 get these checks
+V2_VO_RANGE = {"loop": (9, 16), "standard": (21, 32)}     # VO seconds -> loops 12-18s, stories 25-35s on screen
+BUT_WORDS = r"\b(but|except|until|unless|instead|turns out|actually|only|yet|still)\b"
+STOP = set("the a an and or of to in on is it its it's that this they them their you your for with as at by be are was".split())
+
+def _content(text):
+    return {w for w in re.findall(r"[a-z']+", text.lower()) if w not in STOP and len(w) > 2}
+
+def v2_checks(e, card_words, vo_secs):
+    out = []
+    ts = e.get("topic_score")
+    if ts is None:
+        out.append("TOPIC SCORE missing: add **Topic score:** F_ P_ E_ S_ Q_ = N/10 (make only 7+)")
+    elif ts < 7:
+        out.append(f"TOPIC SCORE {ts}/10 is under 7: pick another topic")
+    if not e.get("trial"):
+        out.append("TRIAL HOOK B missing: add **Trial hook B:** (alternate first line + 2-4 word overlay) for an Instagram Trial Reel")
+    if not e.get("flavor"):
+        out.append("FLAVOR missing: add **Flavor:** body facts | holiday myth-flip | animal abilities")
+    if e.get("card") and not 2 <= card_words <= 4:
+        out.append(f"HOOK CARD is {card_words} words; v2 frame one takes 2-4")
+    vo = e.get("vo") or []
+    if len(vo) > 2 and not any(re.search(BUT_WORDS, l, re.I) for l in vo[1:-1]):
+        out.append("NO BUT: add a complication or second surprise between the setup and the answer")
+    lo, hi = V2_VO_RANGE.get(e.get("format") or "standard", (21, 32))
+    if vo and not lo <= vo_secs <= hi:
+        out.append(f"LENGTH: VO ≈ {vo_secs:.0f}s; a v2 {e.get('format') or 'standard'} episode wants {lo}-{hi}s of VO")
+    return out
+
+
 def parse_pack(path):
     txt = normalize(open(path, encoding="utf-8").read())
     eps = re.split(r"\n## (\d{2}) — ", txt)
@@ -187,6 +217,10 @@ def parse_pack(path):
         cap = re.search(r"\*\*Caption:\*\*\s*(.+)", body)
         yt = re.search(r"\*{0,2}YouTube title:\*{0,2}\s*(.+)", body)
         length = re.search(r"\*\*Length:\*\*\s*~?(\d+)s", body)
+        v2 = re.search(r"\*\*Template:\*\*\s*v2", body)
+        tscore = re.search(r"\*\*Topic score:\*\*[^\n]*?=\s*(\d+)\s*/\s*10", body)
+        trial = re.search(r"\*\*Trial hook B:\*\*\s*(.+)", body)
+        flavor = re.search(r"\*\*Flavor:\*\*\s*(.+)", body)
         vo = re.search(r"### Voiceover script\n((?:>.*\n?)+)", body)
         vo_lines = [l.lstrip("> ").strip() for l in vo.group(1).splitlines()] if vo else []
         yield {"ep": num, "title": title, "hook": hook.group(1) if hook else None,
@@ -194,7 +228,9 @@ def parse_pack(path):
                "format": fmt.group(1).lower() if fmt else None,
                "caption": cap.group(1) if cap else None,
                "yt_title": yt.group(1).strip() if yt else None,
-               "target": int(length.group(1)) if length else None, "vo": vo_lines}
+               "target": int(length.group(1)) if length else None, "vo": vo_lines,
+               "v2": bool(v2), "topic_score": int(tscore.group(1)) if tscore else None,
+               "trial": trial.group(1).strip() if trial else None, "flavor": flavor.group(1).strip() if flavor else None}
 
 
 def report_pack(paths):
@@ -232,7 +268,9 @@ def report_pack(paths):
                 items.append("FORMAT loop but the last line doesn't lead back into the hook")
             if fm == "loop":
                 loops.append((e["ep"], last.lower()))
-            if not ok:
+            if e.get("v2"):
+                items += v2_checks(e, card_words, s)
+            elif not ok:
                 items.append(f"VO is {w} words ≈ {s:.0f}s, outside the {MIN_SECONDS}–{MAX_SECONDS}s range")
             if items:
                 fixes.append((e["ep"], e["title"], items))

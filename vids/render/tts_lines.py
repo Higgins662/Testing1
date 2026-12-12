@@ -114,9 +114,11 @@ def write(segs, gaps, sr):
     json.dump({str(i): g for i, g in enumerate(gaps)}, open(f'{ep}_gaps.json', 'w'))
     total = round(sum(durs) + sum(gaps), 2)
     print(ep, 'durs', durs, 'gaps', gaps, 'speech', round(sum(durs), 2), 'with gaps', total)
-    if total < 17.5:                            # the video runs about VO + 2.5s; house range is 20-30s
-        print(f'WARNING {ep}: VO is {total}s, so the video will land under 20s. Add a concrete detail to the '
-              f'script, or re-run with speed 1.0.', file=sys.stderr)
+    # Growth playbook (Dec 12): loops run 12-18s on screen (VO about 9-16s), story episodes 25-35s (VO about 21-32s)
+    if total < 9 or total > 32:
+        print(f'WARNING {ep}: VO is {total}s. Loops want about 9-16s of VO, story episodes about 21-32s.', file=sys.stderr)
+    elif 16 < total < 21:
+        print(f'NOTE {ep}: VO is {total}s, between the loop and story ranges: tighten it into a loop or add a beat.', file=sys.stderr)
 
 
 def per_line(sr_hint=24000):
