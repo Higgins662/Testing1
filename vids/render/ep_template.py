@@ -16,7 +16,11 @@ Rules the template already follows (keep them):
   previous loop's lead-in wording.
 - FORMAT 'standard': fades, the last VO line is the payoff, the pocketfuzzy end tag shows after it, and the last
   scene is a payoff shot (s_last can end anywhere).
-- HOOK CARD (required): set HOOK below to the pack's "Hook overlay" (2-6 words). pf draws it big in the upper third
+- TEMPLATE v2 (growth playbook, Dec 12): frame one is the PAYOFF image already moving (never the Fuzz peeking
+  from a pocket), with the 2-4 word hook card on top; pf adds the small corner Fuzz bottom-left automatically
+  (CORNER_FUZZ below). The script runs hook (a why/how, never the answer) -> setup -> BUT -> answer -> exit.
+  Loops run 12-18s, story episodes 25-35s. The Fuzz reacts in the last scene.
+- HOOK CARD (required): set HOOK below to the pack's "Hook overlay" (2-4 words). pf draws it big in the upper third
   from frame 0 to 3.0s (and back on for the last 0.45s of a loop cut). Don't draw your own overlays before 3.0s.
   Frame 0 should also show the subject mid-action, not an empty scene.
 - After 3s: one big overlay per beat, max 3 words, upper third (y 220-300), never covering the captions at the bottom.
@@ -35,7 +39,8 @@ LOOP = FORMAT == 'loop'
 lines, durs, starts, DUR = timeline(NAME, first=0.15, gap=0.24, tail=0.42 if LOOP else 2.3)   # aim 20-24s total
 CHUNKS = chunks_from(lines, durs, starts, DUR, emph={0: []})                  # emph: words to highlight per line (UPPERCASE, with punctuation)
 END_TAG = DUR + 99 if LOOP else starts[-1] + durs[-1] + 0.35   # loop cuts have no end tag
-HOOK = 'HOOK WORDS HERE'                  # the pack's Hook overlay, 2-6 words: on screen from frame 0 to 3s
+HOOK = 'HOOK WORDS HERE'                  # the pack's Hook overlay, 2-4 words: on screen from frame 0 to 3s
+CORNER_FUZZ = 'shock'                     # corner Fuzz in frame one: 'shock' (wait, what?) or 'happy'; None only for Trial B parity checks
 SERIES = None                             # countdown episodes: ('12 Days of Weird Christmas', DAY, 12) from the pack's Series line
 
 # ------------------------------------------------------------ backgrounds (built once, copied per frame)
@@ -110,7 +115,7 @@ def s_last(tl, frame, sd):                # loop: ends on exactly frame 0; stand
 
 FNS = [s1, s2, s3, s4, s_last][-NS:] if NS < 5 else [s1, s2, s3, s4, s_last]
 SCENES = [(B[i], B[i + 1], fn) for i, fn in enumerate(FNS)]
-EP = Episode(NAME, SCENES, CHUNKS, DUR, END_TAG, loop=LOOP, hook=HOOK, series=SERIES)
+EP = Episode(NAME, SCENES, CHUNKS, DUR, END_TAG, loop=LOOP, hook=HOOK, series=SERIES, corner_fuzz=CORNER_FUZZ)
 
 def audio_plan():
     """SFX events: (sound, start_seconds, gain, pan -1..1). Events past DUR wrap to the start."""
