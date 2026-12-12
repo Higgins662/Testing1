@@ -405,11 +405,29 @@ def draw_hook(img, text, t, dur, loop, y=300, series=None):
         d.text((540, by), f'{name.upper()} · DAY {day}', font=bf, fill=(252, 248, 240), anchor='mm',
                stroke_width=max(2, int(7 * u)), stroke_fill=OUT)
 
+# Frame-one layout (growth playbook, Dec 12): the same every episode so returning viewers recognize it.
+# Hook overlay top-center, a small corner Fuzz bottom-left reacting to the payoff image, captions low-center.
+CORNER_FUZZ_POS, CORNER_FUZZ_SIZE = (128, 1175), 190
+_corner_cache = {}
+def corner_fuzz_sprites(mood):
+    if mood not in _corner_cache:
+        _corner_cache[mood] = [sp.resize((CORNER_FUZZ_SIZE, CORNER_FUZZ_SIZE), Image.LANCZOS) for sp in fuzz_sprites(mood)]
+    return _corner_cache[mood]
+
+def hook_visibility(t, dur, loop):
+    if t < HOOK_HOLD:
+        return 1.0 - ease(seg(t, HOOK_HOLD - 0.25, HOOK_HOLD))
+    if loop and t > dur - 0.45:
+        return ease_back(seg(t, dur - 0.45, dur - 1 / FPS), 1.6)
+    return 0.0
+
 class Episode:
-    def __init__(self, name, scenes, chunks, dur, end_tag_at, xf=0.34, loop=False, hook=None, series=None):
+    def __init__(self, name, scenes, chunks, dur, end_tag_at, xf=0.34, loop=False, hook=None, series=None,
+                 corner_fuzz='shock'):
         self.name, self.scenes, self.chunks, self.dur = name, scenes, chunks, dur
         self.end_tag_at, self.xf, self.loop, self.hook = end_tag_at, xf, loop, hook
         self.series = series   # optional (name, day, total), e.g. ('12 Days of Weird Christmas', 3, 12)
+        self.corner_fuzz = corner_fuzz   # 'shock' | 'happy' | None: the Fuzz reacting in frame one's corner
         if not hook:
             print(f'WARNING {name}: no hook card (Episode(..., hook="2-5 WORDS")); house rule is a hook on screen in the first 3s',
                   file=sys.stderr)
@@ -428,6 +446,16 @@ class Episode:
     def render(self, frame):
         t = frame / FPS
         img = self.scene_frame(t, frame).convert('RGBA')
+        if self.corner_fuzz and self.hook:
+            u = hook_visibility(t, self.dur, self.loop)
+            if u > 0.02:
+                sp = corner_fuzz_sprites(self.corner_fuzz)[(frame // 4) % 3]
+                k = max(0.3, u)
+                if k < 0.999:
+                    sp = sp.resize((max(1, int(CORNER_FUZZ_SIZE * k)),) * 2, Image.LANCZOS)
+                bob = int(6 * math.sin(t * 6.0))
+                cx, cy = CORNER_FUZZ_POS
+                img.alpha_composite(sp, (int(cx - sp.width / 2), int(cy - sp.height / 2 + bob)))
         draw_hook(img, self.hook, t, self.dur, self.loop, series=self.series)
         draw_caption(img, t, self.chunks, self.end_tag_at, series=self.series)
         if t < self.end_tag_at:                      # the end card shows the name big, so the corner watermark steps aside
