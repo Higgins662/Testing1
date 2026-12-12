@@ -407,7 +407,7 @@ def draw_hook(img, text, t, dur, loop, y=300, series=None):
 
 # Frame-one layout (growth playbook, Dec 12): the same every episode so returning viewers recognize it.
 # Hook overlay top-center, a small corner Fuzz bottom-left reacting to the payoff image, captions low-center.
-CORNER_FUZZ_POS, CORNER_FUZZ_SIZE = (128, 1175), 190
+CORNER_FUZZ_POS, CORNER_FUZZ_SIZE = (112, 1010), 175   # clear of 3-4 line captions (they start near y 1180)
 _corner_cache = {}
 def corner_fuzz_sprites(mood):
     if mood not in _corner_cache:
