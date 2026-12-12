@@ -176,6 +176,7 @@ def normalize(txt):
     return re.sub(r"(### Voiceover script)\n\n>", r"\1\n>", txt)
 
 # ---- Template v2 (growth playbook, Dec 12): only episodes marked **Template:** v2 get these checks
+TRIAL_REELS = False   # Instagram Trial Reels need 200 followers (Dec 12); set True once the account gets there
 V2_VO_RANGE = {"loop": (9, 16), "standard": (21, 32)}     # VO seconds -> loops 12-18s, stories 25-35s on screen
 BUT_WORDS = r"\b(but|except|until|unless|instead|turns out|actually|only|yet|still)\b"
 STOP = set("the a an and or of to in on is it its it's that this they them their you your for with as at by be are was".split())
@@ -190,7 +191,7 @@ def v2_checks(e, card_words, vo_secs):
         out.append("TOPIC SCORE missing: add **Topic score:** F_ P_ E_ S_ Q_ = N/10 (make only 7+)")
     elif ts < 7:
         out.append(f"TOPIC SCORE {ts}/10 is under 7: pick another topic")
-    if not e.get("trial"):
+    if TRIAL_REELS and not e.get("trial"):
         out.append("TRIAL HOOK B missing: add **Trial hook B:** (alternate first line + 2-4 word overlay) for an Instagram Trial Reel")
     if not e.get("flavor"):
         out.append("FLAVOR missing: add **Flavor:** body facts | holiday myth-flip | animal abilities")

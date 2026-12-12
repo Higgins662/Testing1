@@ -10,7 +10,7 @@ One unattended pass that leaves the user with finished, checked videos and a sho
 ## Growth playbook (Dec 12): overrides older rules below
 
 Eric's Google Doc "Pocketfuzzy Growth Strategy (100K to 1M)" (id 1Hdue6Ol6EmYYW9kcuwEnJcO4Nu55bi42OInpf_Qdseo) sets the strategy. In production terms:
-- **One strong video a day.** One main video per posting day; a second only when both scripts score 7+ on the topic filter. Every main video also gets a Trial Reel hook B cut (see pocketfuzzy-render).
+- **One strong video a day.** One main video per posting day; a second only when both scripts score 7+ on the topic filter. No Trial Reel B cuts until the Instagram account has 200 followers (Instagram's minimum for Trial Reels).
 - **Topic filter before scripting:** score Familiar, Picture, Feeling, Send target, Question 0-2 each; make only 7+/10. Write `**Topic score:** F_ P_ E_ S_ Q_ = N/10` in the pack. Weight toward the body, food, pets and common animals, everyday objects, and holidays in window.
 - **Template v2** (`**Template:** v2` in the pack): frame one is the payoff image already moving with a 2-4 word overlay; the hook asks a why or how and never gives the answer; setup, then a **but** (complication or second surprise), then the answer, then the exit. Loops 12-18s, story episodes 25-35s. Say the topic keyword in the first seconds.
 - **One voice test, Dec 12-26:** every new render uses Fenrir (`am_fenrir en-us`); Bella (`af_bella en-us`) is the female voice to try after it.

@@ -9,7 +9,7 @@ Run this on a whole pack, a few episodes, or a single hook or caption, before sp
 
 ## Growth playbook (Dec 12): template v2 checks
 
-Use the repo's vids/tools/preflight.py. For episodes marked `**Template:** v2` it also flags: a missing or sub-7 `**Topic score:**` (Familiar, Picture, Feeling, Send target, Question, 0-2 each), a missing `**Trial hook B:**`, a missing `**Flavor:**`, a hook card outside 2-4 words, no "but" beat between setup and answer, and VO length outside the format's range (loops about 9-16s of VO, stories about 21-32s). Judge by hand whether the hook gives the answer away: it should leave a why or how that the last line answers.
+Use the repo's vids/tools/preflight.py. For episodes marked `**Template:** v2` it also flags: a missing or sub-7 `**Topic score:**` (Familiar, Picture, Feeling, Send target, Question, 0-2 each), a missing `**Trial hook B:**` (only once Trial Reels are on: TRIAL_REELS in preflight.py, after 200 followers), a missing `**Flavor:**`, a hook card outside 2-4 words, no "but" beat between setup and answer, and VO length outside the format's range (loops about 9-16s of VO, stories about 21-32s). Judge by hand whether the hook gives the answer away: it should leave a why or how that the last line answers.
 
 ## Run the checks
 
