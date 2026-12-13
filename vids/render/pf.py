@@ -423,11 +423,11 @@ def hook_visibility(t, dur, loop):
 
 class Episode:
     def __init__(self, name, scenes, chunks, dur, end_tag_at, xf=0.34, loop=False, hook=None, series=None,
-                 corner_fuzz='shock'):
+                 corner_fuzz=None):
         self.name, self.scenes, self.chunks, self.dur = name, scenes, chunks, dur
         self.end_tag_at, self.xf, self.loop, self.hook = end_tag_at, xf, loop, hook
         self.series = series   # optional (name, day, total), e.g. ('12 Days of Weird Christmas', 3, 12)
-        self.corner_fuzz = corner_fuzz   # 'shock' | 'happy' | None: the Fuzz reacting in frame one's corner
+        self.corner_fuzz = corner_fuzz   # 'shock' | 'happy' | None: the Fuzz reacting in frame one's corner (v2 scripts set it via the template's CORNER_FUZZ; older episodes already show their own Fuzz)
         if not hook:
             print(f'WARNING {name}: no hook card (Episode(..., hook="2-5 WORDS")); house rule is a hook on screen in the first 3s',
                   file=sys.stderr)
