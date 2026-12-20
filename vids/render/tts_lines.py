@@ -174,6 +174,12 @@ if not cuts:
     print('could not find a pause for every line; falling back to one line at a time', file=sys.stderr)
     segs, gaps, sr = per_line(sr)
     write(segs, gaps, sr); sys.exit()
+_chars = np.cumsum([len(l['say']) + 1 for l in lines])
+_exp = [c / _chars[-1] * len(a) / sr for c in _chars[:-1]]
+for j, ((st, ln), e) in enumerate(zip(cuts, _exp)):
+    if abs(st + ln / 2 - e) > 1.0:
+        print(f'WARNING: the cut after line {j} is {st + ln / 2 - e:+.1f}s from where it should be; the voice may have run '
+              f'two lines together. Add a pause in the say text (end the line with "...") and re-voice.', file=sys.stderr)
 bounds = [0.0] + [st + ln / 2 for st, ln in cuts] + [len(a) / sr]
 segs = [trim(a[int(bounds[i] * sr): int(bounds[i + 1] * sr)], sr) for i in range(N)]
 gaps = [round(min(GAP_MAX, max(GAP_MIN, ln - 0.08)), 3) for _, ln in cuts]   # natural pause, minus the trim pads
