@@ -33,19 +33,20 @@ ep	date	title	music	views	likes	comments	shares	saves	follows	format	hook_card	l
 10	2026-12-06	Dust Isn't You	ambient	1300	16	1	0			loop	yes	nature/body									
 01	2026-12-07	The Magpie Myth	lo-fi	1400	17	2	0			loop	yes	nature/body									
 50	2026-12-08	Red Leaves	jazz							loop	yes	nature/body									
-58	2026-12-09	Four Raptors	ambient							loop	yes	nature/body									
-06	2026-12-10	Otter Pockets	lo-fi							standard	yes	nature/body									
-09	2026-12-09	503 Samples	folk							standard	yes	nature/body									
-59	2026-12-10	Just Once	bossa nova							standard	yes	nature/body									
-21	2026-12-11	Ceiling Car	ambient							loop	yes	tech									
-29	2026-12-11	Your Tongue on a Plane	folk							standard	yes	nature/body									
-54	2026-12-12	Rock Crumbs	bossa nova							standard	yes	nature/body							holiday myth-flip	v2	Fenrir
-55	2026-12-13	Singing Cocoa	jazz							standard	yes	food							holiday myth-flip	v1	Heart
-56	2026-12-14	Boy Holly	bossa nova							standard	yes	nature/body							holiday myth-flip	v1	Michael
-57	2026-12-15	Silver Tinsel	synthwave							standard	yes	history/origin							holiday myth-flip	v1	George
-64	2026-12-15	Snout Snorkels	folk							loop	yes	nature/body							animal abilities	v2	Fenrir
-34	2026-12-16	The Space Prank	jazz							standard	yes	history/origin							holiday myth-flip	v1	Lewis
-60	2026-12-17	Clear Snow	synthwave							standard	yes	nature/body							holiday myth-flip	v1	George
-68	2026-12-17	Hidden Shrew	synthwave							loop	yes	nature/body							animal abilities	v2	Fenrir
-61	2026-12-18	Rolled-Up Tree	jazz							standard	yes	food							holiday myth-flip	v1	Heart
-71	2026-12-18	Pruney Fingers	jazz							standard	yes	nature/body							body facts	v2	Fenrir
+58	2026-12-09	Four Raptors	ambient	0	1	0	0			loop	yes	nature/body									
+06	2026-12-10	Otter Pockets	lo-fi	126	2	0	0			standard	yes	nature/body					0.0	15.9			
+09	2026-12-09	503 Samples	folk	145	1	1	0			standard	yes	nature/body					0.0	6.9			
+59	2026-12-10	Just Once	bossa nova	1500	9	0	0			standard	yes	nature/body					0.0	6.0			
+21	2026-12-11	Ceiling Car	ambient	1500	6	1	0			loop	yes	tech					0.0	4.0			
+29	2026-12-11	Your Tongue on a Plane	folk	149	1	0	0			standard	yes	nature/body					0.0	6.7			
+54	2026-12-12	Rock Crumbs	bossa nova	313	1	0	0			standard	yes	nature/body					0.0	3.2	holiday myth-flip	v2	Fenrir
+55	2026-12-13	Singing Cocoa	jazz	1200	17	1	1			standard	yes	food					0.8	14.2	holiday myth-flip	v1	Heart
+56	2026-12-14	Boy Holly	bossa nova	133	2	0	0			standard	yes	nature/body					0.0	15.0	holiday myth-flip	v1	Michael
+57	2026-12-15	Silver Tinsel	synthwave	255	2	0	0			standard	yes	history/origin					0.0	7.8	holiday myth-flip	v1	George
+64	2026-12-15	Snout Snorkels	folk	1600	12	0	0			loop	yes	nature/body					0.0	7.5	animal abilities	v2	Fenrir
+34	2026-12-16	The Space Prank	jazz	132	2	0	0			standard	yes	history/origin					0.0	15.2	holiday myth-flip	v1	Lewis
+60	2026-12-17	Clear Snow	synthwave	137	2	0	0			standard	yes	nature/body					0.0	14.6	holiday myth-flip	v1	George
+68	2026-12-17	Hidden Shrew	synthwave	1400	8	0	0			loop	yes	nature/body					0.0	5.7	animal abilities	v2	Fenrir
+61	2026-12-18	Rolled-Up Tree	jazz	150	2	0	0			standard	yes	food					0.0	13.3	holiday myth-flip	v1	Heart
+71	2026-12-18	Pruney Fingers	jazz	137	1	0	0			standard	yes	nature/body					0.0	7.3	body facts	v2	Fenrir
+62	2026-12-19	Bird-Planted	synthwave	1000	8	0	0			standard	yes	nature/body					0.0	8.0	holiday myth-flip	v2	Fenrir
