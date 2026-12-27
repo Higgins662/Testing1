@@ -344,6 +344,30 @@ def draw_caption(img, t, chunks, end_tag_at, series=None):
             d.text((W / 2, 1478), ask, font=font(FONT_HAND, max(8, int(56 * v))), fill=(252, 240, 214), anchor='mm',
                    stroke_width=6, stroke_fill=(24, 20, 30))
 
+# Follow chip for loops (house rule, Audit 4, Dec 27): loops have no end card, so they ask for the follow with a small pill
+# between the overlay and the picture for about 2 seconds while the answer lands. On screen only, never in the VO.
+FOLLOW_CHIP_HOLD, FOLLOW_CHIP_Y = 2.2, 392
+def draw_follow_chip(img, t, at):
+    if at is None or not at <= t < at + FOLLOW_CHIP_HOLD:
+        return
+    u = ease_back(seg(t, at, at + 0.28), 1.6) * (1 - ease(seg(t, at + FOLLOW_CHIP_HOLD - 0.22, at + FOLLOW_CHIP_HOLD)))
+    if u <= 0.2:
+        return
+    f = font(FONT_HAND, max(8, int(54 * u)))
+    lay = Image.new('RGBA', (W, 140), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    tw = d.textlength(FOLLOW_ASK, font=f)
+    r, pad, dot, gap = 44 * u, 34 * u, 25 * u, 18 * u
+    x0 = W / 2 - (tw + 2 * dot + gap) / 2 - pad
+    x1 = W - x0
+    d.rounded_rectangle([x0, 70 - r, x1, 70 + r], r, fill=(24, 20, 30, 235), outline=HL + (255,), width=max(1, int(5 * u)))
+    cx = x0 + pad + dot                              # a plus sign in a dot, like a follow button
+    d.ellipse([cx - dot, 70 - dot, cx + dot, 70 + dot], fill=HL + (255,))
+    for a, b in ((13, 3.5), (3.5, 13)):
+        d.rectangle([cx - a * u, 70 - b * u, cx + a * u, 70 + b * u], fill=(24, 20, 30, 255))
+    d.text((cx + dot + gap, 70), FOLLOW_ASK, font=f, fill=(252, 240, 214, 255), anchor='lm')
+    img.alpha_composite(lay, (0, FOLLOW_CHIP_Y - 70))
+
 def build_watermark():
     lay = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(lay)
@@ -423,11 +447,12 @@ def hook_visibility(t, dur, loop):
 
 class Episode:
     def __init__(self, name, scenes, chunks, dur, end_tag_at, xf=0.34, loop=False, hook=None, series=None,
-                 corner_fuzz=None):
+                 corner_fuzz=None, follow_at=None):
         self.name, self.scenes, self.chunks, self.dur = name, scenes, chunks, dur
         self.end_tag_at, self.xf, self.loop, self.hook = end_tag_at, xf, loop, hook
         self.series = series   # optional (name, day, total), e.g. ('12 Days of Weird Christmas', 3, 12)
         self.corner_fuzz = corner_fuzz   # 'shock' | 'happy' | None: the Fuzz reacting in frame one's corner (v2 scripts set it via the template's CORNER_FUZZ; older episodes already show their own Fuzz)
+        self.follow_at = follow_at       # loops: when the follow chip pops up (the template sets it to the answer line); None = no chip
         if not hook:
             print(f'WARNING {name}: no hook card (Episode(..., hook="2-5 WORDS")); house rule is a hook on screen in the first 3s',
                   file=sys.stderr)
@@ -457,6 +482,7 @@ class Episode:
                 cx, cy = CORNER_FUZZ_POS
                 img.alpha_composite(sp, (int(cx - sp.width / 2), int(cy - sp.height / 2 + bob)))
         draw_hook(img, self.hook, t, self.dur, self.loop, series=self.series)
+        draw_follow_chip(img, t, self.follow_at)
         draw_caption(img, t, self.chunks, self.end_tag_at, series=self.series)
         if t < self.end_tag_at:                      # the end card shows the name big, so the corner watermark steps aside
             img.alpha_composite(WATERMARK)

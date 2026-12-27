@@ -41,6 +41,7 @@ CHUNKS = chunks_from(lines, durs, starts, DUR, emph={0: []})                  # 
 END_TAG = DUR + 99 if LOOP else starts[-1] + durs[-1] + 0.35   # loop cuts have no end tag
 HOOK = 'HOOK WORDS HERE'                  # the pack's Hook overlay, 2-4 words: on screen from frame 0 to 3s
 CORNER_FUZZ = 'shock'                     # corner Fuzz in frame one: 'shock' (wait, what?) or 'happy'; None only for Trial B parity checks
+FOLLOW_AT = starts[-2] + 0.3 if LOOP else None   # loops: the "follow for a weird fact every day" chip, 2.2s at y 392 while the answer line plays (keep the art's key detail clear of it)
 SERIES = None                             # countdown episodes: ('12 Days of Weird Christmas', DAY, 12) from the pack's Series line
 
 # ------------------------------------------------------------ backgrounds (built once, copied per frame)
@@ -115,7 +116,7 @@ def s_last(tl, frame, sd):                # loop: ends on exactly frame 0; stand
 
 FNS = [s1, s2, s3, s4, s_last][-NS:] if NS < 5 else [s1, s2, s3, s4, s_last]
 SCENES = [(B[i], B[i + 1], fn) for i, fn in enumerate(FNS)]
-EP = Episode(NAME, SCENES, CHUNKS, DUR, END_TAG, loop=LOOP, hook=HOOK, series=SERIES, corner_fuzz=CORNER_FUZZ)
+EP = Episode(NAME, SCENES, CHUNKS, DUR, END_TAG, loop=LOOP, hook=HOOK, series=SERIES, corner_fuzz=CORNER_FUZZ, follow_at=FOLLOW_AT)
 
 def audio_plan():
     """SFX events: (sound, start_seconds, gain, pan -1..1). Events past DUR wrap to the start."""

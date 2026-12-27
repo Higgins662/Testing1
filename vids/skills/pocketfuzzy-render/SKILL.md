@@ -11,7 +11,8 @@ Turns one scripted episode into a finished 1080×1920 MP4. Preflight always runs
 
 - **Frame one** is the payoff image, already moving, with the 2-4 word hook card. Never open on the Fuzz peeking from a pocket. pf.py adds a small corner Fuzz bottom-left during the hook (`CORNER_FUZZ = 'shock'` or `'happy'` in the episode script); keep it. The Fuzz reacts in the last scene.
 - **Length by format:** loops 12-18s, story episodes 25-35s. tts_lines.py prints the VO total and warns outside those ranges.
-- **Voice:** Fenrir (`am_fenrir en-us`) on every new render during the Dec 12-26 one-voice test.
+- **Voice:** the one in the pack. Loops alternate Bella (`af_bella en-us`) and Fenrir (`am_fenrir en-us`) from Jan 2; standards use Fenrir.
+- **Follow chip:** new loops keep `FOLLOW_AT` from ep_template.py (a small "follow for a weird fact every day" for about 2s at y 392 during the answer line). Check in the preview that it doesn't cover the key detail. Always start from the current ep_template.py.
 - **Trial Reel hook B (paused until Instagram has 200 followers; skip for now):** from the pack's `**Trial hook B:**`, copy epNN_lines.json to epNNb_lines.json with only line 0 changed and epNN.py to epNNb.py with NAME='epNNb' and HOOK set to the B overlay; voice it and render it as pocketfuzzy_epNN_slug_trialB.mp4 (Instagram Trial Reels, shown to non-followers first). Commit both scripts. Hand over both files and say which is B.
 
 **Where things live**
@@ -35,7 +36,7 @@ Stop and report instead of rendering if the hook still scores under 60 or a fact
 
 ## 3. Write the episode
 
-Follow the pack's **Format** line. Standard is the default: the last line is the payoff, then the pocketfuzzy end tag. A loop cut (no end tag, no fades, the last line leads into the first, the last frame matches the first) is only for episodes where it fits: the hook is a standalone surprising claim that the episode explains, and the last line leads back into it naturally (Vol 1 Retention playbook). If the pack has no Format line, decide with that test, write the line into the pack, and keep loops to about 1 in 3 videos.
+Follow the pack's **Format** line. Loops are the default since Audit 4 (about 3 in 4). Standard: the last line is the payoff, then the pocketfuzzy end tag. A loop cut (no end tag, no fades, the last line leads into the first, the last frame matches the first) is only for episodes where it fits: the hook is a standalone surprising claim that the episode explains, and the last line leads back into it naturally (Vol 1 Retention playbook). If the pack has no Format line, decide with that test, write the line into the pack, and keep loops to about 1 in 3 videos.
 
 1. **Lines.** Write `epNN_lines.json` from the pack's voiceover: a list of `{"say": ..., "cap": ...}`, one per sentence. `say` is what the voice reads (spell out tricky words for TTS), `cap` is the on-screen caption. For a standard episode the last line is the payoff. For a loop, make the last line a lead-in that completes with the first line, worded differently from the previous loop's lead-in ("So next time something's beeping outside at 3 AM, remember:" → "That car alarm at 3 AM might not be a car."). Keep to 6–9 lines.
 2. **Voice.** `python3 tts_lines.py epNN <voice> <lang>` using the pack's voice: Michael `am_michael en-us`, Puck `am_puck en-us`, George `bm_george en-gb`, Lewis `bm_lewis en-gb`, Heart `af_heart en-us`, Emma `bf_emma en-gb`. It prints each line's length and the total; with gaps the video runs about total + 2s. Over 26s: trim lines and re-voice.

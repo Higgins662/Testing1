@@ -112,11 +112,13 @@ def stem(w):
     return w[:-1] if w.endswith("s") and len(w) > 3 else w
 
 
+FOLLOW_LINE = re.compile(r"\s*follow for a weird fact every day[.!]?", re.I)   # standard caption line since Audit 4 (Ep 83 on)
+
 def lint_caption(cap):
     cap = cap.strip()
     tags = re.findall(r"#(\w+)", cap)
     text = re.sub(r"#\w+", "", cap).strip()
-    first_line = text.split("\n")[0]
+    first_line = FOLLOW_LINE.sub("", text).split("\n")[0].strip()      # the fact comes first; the follow line sits after it
     out = []
     out.append(("LENGTH", len(cap) <= CAPTION_MAX, f"{len(cap)}/{CAPTION_MAX} chars"))
     out.append(("VISIBLE LINE", len(first_line) <= VISIBLE_CHARS,
@@ -194,9 +196,11 @@ def v2_checks(e, card_words, vo_secs):
     if TRIAL_REELS and not e.get("trial"):
         out.append("TRIAL HOOK B missing: add **Trial hook B:** (alternate first line + 2-4 word overlay) for an Instagram Trial Reel")
     if not e.get("flavor"):
-        out.append("FLAVOR missing: add **Flavor:** body facts | holiday myth-flip | animal abilities")
+        out.append("FLAVOR missing: add **Flavor:** animal abilities | food and everyday objects | holiday myth-flip | body facts")
     if e.get("card") and not 2 <= card_words <= 4:
         out.append(f"HOOK CARD is {card_words} words; v2 frame one takes 2-4")
+    if int(e["ep"]) >= 83 and e.get("caption") and not FOLLOW_LINE.search(e["caption"]):
+        out.append("FOLLOW LINE missing: put 'Follow for a weird fact every day.' after the fact, before the hashtags")
     vo = e.get("vo") or []
     if len(vo) > 2 and not any(re.search(BUT_WORDS, l, re.I) for l in vo[1:-1]):
         out.append("NO BUT: add a complication or second surprise between the setup and the answer")
@@ -289,7 +293,7 @@ def report_pack(paths):
               f"WEAK {sum(r[3]=='WEAK' for r in rows)}")
     fmts = [r for r in rows]
     if loops:
-        print(f"Loops: {len(loops)} of {len(rows)} episodes (aim for about 1 in 3)")
+        print(f"Loops: {len(loops)} of {len(rows)} episodes (aim for about 3 in 4 of new ones)")
         for (a, la), (b, lb) in zip(loops, loops[1:]):
             if la.split(",")[0][:25] == lb.split(",")[0][:25]:
                 print(f"Loop lead-ins of Ep {a} and Ep {b} start the same way; vary the wording")

@@ -13,8 +13,10 @@ Eric's Google Doc "Pocketfuzzy Growth Strategy (100K to 1M)" (id 1Hdue6Ol6EmYYW9
 - **One strong video a day.** One main video per posting day; a second only when both scripts score 7+ on the topic filter. No Trial Reel B cuts until the Instagram account has 200 followers (Instagram's minimum for Trial Reels).
 - **Topic filter before scripting:** score Familiar, Picture, Feeling, Send target, Question 0-2 each; make only 7+/10. Write `**Topic score:** F_ P_ E_ S_ Q_ = N/10` in the pack. Weight toward the body, food, pets and common animals, everyday objects, and holidays in window.
 - **Template v2** (`**Template:** v2` in the pack): frame one is the payoff image already moving with a 2-4 word overlay; the hook asks a why or how and never gives the answer; setup, then a **but** (complication or second surprise), then the answer, then the exit. Loops 12-18s, story episodes 25-35s. Say the topic keyword in the first seconds.
-- **One voice test, Dec 12-26:** every new render uses Fenrir (`am_fenrir en-us`); Bella (`af_bella en-us`) is the female voice to try after it.
-- **Topic mix (Dec 21):** about two in three new videos are about an animal (4 of any 6 in a row); the rest are food, everyday objects and dated holiday facts. Skip history, name origins and tech unless exceptional; body facts are paused. Tag each episode animal abilities, holiday myth-flip, or food and everyday objects (`**Flavor:**`).
+- **Loops are the default (Audit 4, Dec 27):** from Jan 2, about 3 of every 4 new videos are 12-18s loops; the other one is a standard, food topics first. No numbered countdowns.
+- **Voice test on loops:** alternate Bella (`af_bella en-us`, first loop for Jan 2) and Fenrir (`am_fenrir en-us`); standards keep Fenrir. Bella reads slower, so write her loops about 5 words shorter (about 48 words).
+- **Follows:** new loops show the follow chip (FOLLOW_AT in ep_template.py); captions from Ep 83 on say "Follow for a weird fact every day." after the fact and before the hashtags.
+- **Topic mix (Dec 21):** about two in three new videos are about an animal (4 of any 6 in a row); the rest are food first, then everyday objects and dated holiday facts. Skip history, name origins and tech unless exceptional; body facts are paused. Tag each episode animal abilities, holiday myth-flip, or food and everyday objects (`**Flavor:**`).
 - **Follow-ups:** a video at 3x the median or more (about 3,000+ Instagram views by day 2) gets 2-3 follow-ups in the same family within the week, ahead of evergreen picks.
 - Vary structures and shot lists day to day (YouTube's inauthentic-content rules target same-template videos at volume). Original animation only.
 
@@ -91,8 +93,8 @@ For each pick with status `idea`, write the full episode in the pack format and 
 - **Voice:** from the Vol 1 pool, different from the last rendered episode's voice. That voice is in the newest Runs row with a render.
 - **Music:** the next style in the rotation after the last rendered episode's style: folk → jazz → lo-fi → bossa nova → synthwave → ambient.
 - **Hook overlay:** a 2–6 word hook card shown from frame 0 to 3s. It has to stop the scroll on its own, with the sound off.
-- **Format:** a `**Format:** standard` or `**Format:** loop` line. Standard is the default. Loop only when the hook is a standalone surprising claim that the episode explains and the last line can lead back into it naturally. Keep loops to about 1 in 3 (look at the last few rendered rows) and never reuse the previous loop's lead-in wording.
-- **VO:** about 20–24s. Standard: the last line is the payoff. Loop: the last line leads into the hook.
+- **Format:** a `**Format:** standard` or `**Format:** loop` line. Loop is the default: the hook is a standalone surprising claim that the episode explains, and the last line leads back into it naturally. Keep about 3 in 4 as loops (look at the last few new rows) and never reuse the previous loop's lead-in wording.
+- **VO:** loops 9–16s, standards 21–32s. Standard: the last line is the payoff. Loop: the last line leads into the hook.
 - **4–5 shots:** one line each, `n · time · visual · ON-SCREEN · sfx`. The style block is implied by Vol 1.
 - **The rest:** Never draw, Caption, YouTube title, Pinned comment (a question that invites replies), Source, and Accuracy guardrails. Every video posts to Instagram, TikTok and YouTube Shorts: the Caption (first line ≤100 chars, ≤5 hashtags) serves Instagram, TikTok and the YouTube description; the **YouTube title:** line goes right under it, ≤100 chars (aim for ≤70), no hashtags.
 
