@@ -25,6 +25,7 @@ END_TAG = DUR + 99 if LOOP else starts[-1] + durs[-1] + 0.35
 HOOK = 'CLOSE BUT COLD?!'
 CORNER_FUZZ = 'shock'
 SERIES = None
+FOLLOW_AT = starts[-2] + 0.3 if LOOP else None   # follow prompt while the answer line plays
 
 SEA = (70, 150, 220)
 SEA_D = (52, 118, 186)
@@ -262,7 +263,7 @@ def s_last(tl, frame, sd):    # SO IF SOMEONE BLAMES WINTER ON DISTANCE: the Fuz
 
 B = [0] + [starts[i] - 0.12 for i in range(1, 5)] + [DUR]
 SCENES = [(B[i], B[i + 1], fn) for i, fn in enumerate([s1, s2, s3, s4, s_last])]
-EP = Episode(NAME, SCENES, CHUNKS, DUR, END_TAG, loop=LOOP, hook=HOOK, series=SERIES, corner_fuzz=CORNER_FUZZ)
+EP = Episode(NAME, SCENES, CHUNKS, DUR, END_TAG, loop=LOOP, hook=HOOK, series=SERIES, corner_fuzz=CORNER_FUZZ, follow_at=FOLLOW_AT)
 
 def audio_plan():
     import pf_audio as A

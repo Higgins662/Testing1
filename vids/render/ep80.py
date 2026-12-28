@@ -23,6 +23,7 @@ END_TAG = DUR + 99 if LOOP else starts[-1] + durs[-1] + 0.52
 HOOK = 'ROCK THIEF?!'
 CORNER_FUZZ = 'shock'
 SERIES = None
+FOLLOW_AT = starts[-2] + 0.3 if LOOP else None   # follow prompt while the answer line plays
 
 INK = (34, 36, 50)          # penguin black
 INK_L = (62, 66, 86)
@@ -324,7 +325,7 @@ def s_last(tl, frame, sd):    # SO IF A NEST LOOKS SMALLER: the Fuzz pops up beh
     return camera(img, k, 760, 960)
 
 SCENES = [(B[i], B[i + 1], fn) for i, fn in enumerate([s1, s2, s3, s4, s5, s_last])]
-EP = Episode(NAME, SCENES, CHUNKS, DUR, END_TAG, loop=LOOP, hook=HOOK, series=SERIES, corner_fuzz=CORNER_FUZZ)
+EP = Episode(NAME, SCENES, CHUNKS, DUR, END_TAG, loop=LOOP, hook=HOOK, series=SERIES, corner_fuzz=CORNER_FUZZ, follow_at=FOLLOW_AT)
 
 def audio_plan():
     import pf_audio as A

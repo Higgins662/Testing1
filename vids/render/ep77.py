@@ -20,6 +20,7 @@ END_TAG = DUR + 99 if LOOP else starts[-1] + durs[-1] + 0.52
 HOOK = "SMELLING YOU?!"
 CORNER_FUZZ = 'shock'
 SERIES = None
+FOLLOW_AT = starts[-2] + 0.3 if LOOP else None   # follow prompt while the answer line plays
 
 GRN = (112, 184, 92)
 GRN_D = (70, 132, 62)
@@ -313,10 +314,10 @@ def s4(tl, frame, sd):        # SMELL IN STEREO: top view; the left tip picks up
     tbx, tby = hx + 150 * math.cos(a), hy + 150 * math.sin(a)
     tips = draw_tongue(img, tbx, tby, 300, 70 + 10 * math.sin(tl * 10), 0.3 * math.sin(tl * 9), scale=1.0,
                        ang=-90 - 22 * turn, width=12)
-    paste(img, MOUSE[boil(frame)], 170 + 12 * math.sin(tl * 3), 420, 0.9)
+    paste(img, MOUSE[boil(frame)], 170 + 12 * math.sin(tl * 3), 522, 0.9)   # below the follow prompt
     if tips:
         (lx, ly), (rx, ry) = sorted(tips)
-        scent_dots(img, lx, ly, tl * 1.4, n=14, src=(170, 420), strength=1.0, size=12)
+        scent_dots(img, lx, ly, tl * 1.4, n=14, src=(170, 522), strength=1.0, size=12)
         scent_dots(img, rx, ry, tl * 1.4 + 0.5, n=3, src=(1000, 380), strength=0.8, size=9)
     d = ImageDraw.Draw(img)                                       # left / right scent meters
     fillL = ease(seg(tl, 0.3, 1.4)) * 0.9
@@ -327,7 +328,7 @@ def s4(tl, frame, sd):        # SMELL IN STEREO: top view; the left tip picks up
         d.text((x, 650), lab, font=font(FONT_CAP, 70), fill=HL, anchor='mm', stroke_width=8, stroke_fill=OUT)
     if turn > 0.6:
         for j in range(3):
-            sparkle(img, 200 + j * 40, 360 + j * 30, 20 * math.sin(math.pi * seg(tl, 2.0 + j * 0.1, 2.6 + j * 0.1)))
+            sparkle(img, 200 + j * 40, 462 + j * 30, 20 * math.sin(math.pi * seg(tl, 2.0 + j * 0.1, 2.6 + j * 0.1)))
     overlay(img, 'SMELL IN STEREO', ease_back(seg(tl, 0.05, 0.35)), y=270, size=96)
     return img
 
@@ -340,7 +341,7 @@ def s_last(tl, frame, sd):    # back on the log: the Fuzz pops up behind it, gap
     return img
 
 SCENES = [(B[i], B[i + 1], fn) for i, fn in enumerate([s1, s2, s3, s4, s_last])]
-EP = Episode(NAME, SCENES, CHUNKS, DUR, END_TAG, loop=LOOP, hook=HOOK, series=SERIES, corner_fuzz=CORNER_FUZZ)
+EP = Episode(NAME, SCENES, CHUNKS, DUR, END_TAG, loop=LOOP, hook=HOOK, series=SERIES, corner_fuzz=CORNER_FUZZ, follow_at=FOLLOW_AT)
 
 def audio_plan():
     import pf_audio as A
