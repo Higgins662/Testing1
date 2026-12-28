@@ -26,6 +26,7 @@ CROP_Y0, CROP_Y1 = 110, 1604                      # the busy part of a vertical 
 PW = int(round(1080 * VH / (CROP_Y1 - CROP_Y0) / 2)) * 2
 PX = (VW - PW) // 2
 CARD, INTRO, OUTRO = 1.3, 3.4, 10.0
+MAX_MB = 92                                       # Windsor uploads to YouTube take 100 MB at most
 LUFS = -20.0                                      # house rule: keep the audio fairly quiet
 VOICES = {'michael': ('am_michael', 'en-us'), 'puck': ('am_puck', 'en-us'), 'george': ('bm_george', 'en-gb'),
           'lewis': ('bm_lewis', 'en-gb'), 'heart': ('af_heart', 'en-us'), 'emma': ('bf_emma', 'en-gb'),
@@ -174,7 +175,7 @@ class Segment:
         g = np.clip(1 - 0.28 * np.clip(d - 0.35, 0, 1) ** 1.4, 0.6, 1)[..., None] * np.array([1.02, 1.0, 0.96])
         self.vig = g.astype(np.float32)
         r = np.random.default_rng(1)
-        self.grain = [np.repeat(r.normal(0, 3.5, (VH, PW, 1)), 3, 2).astype(np.float32) for _ in range(6)]
+        self.grain = [np.repeat(r.normal(0, 2.5, (VH, PW, 1)), 3, 2).astype(np.float32) for _ in range(6)]
 
     def frame(self, f):
         import cv2, pf
@@ -301,6 +302,17 @@ def bumpers(month):
 def ts(s): s = int(s); return f'{s // 3600}:{s % 3600 // 60:02d}:{s % 60:02d}' if s >= 3600 else f'{s // 60}:{s % 60:02d}'
 
 
+def shrink(path, secs):
+    """re-encode a little harder until the file fits Windsor's 100 MB YouTube upload limit"""
+    src = path + '.full.mp4'; os.replace(path, src)
+    for crf in (29, 32, 35):
+        subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', src, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', str(crf), '-pix_fmt', 'yuv420p',
+                        '-c:a', 'copy', '-movflags', '+faststart', path], check=True)
+        mb = os.path.getsize(path) / 1e6; print(f'shrunk to {mb:.0f} MB (crf {crf})', flush=True)
+        if mb <= MAX_MB: break
+    else: print(f'WARNING: still over {MAX_MB} MB; YouTube upload through Windsor will fail')
+
+
 def assemble(month):
     P = load(month); D = mdir(month); N = len(P)
     bases = [D + '/intro'] + [f"{D}/seg_{r['ep']}_{i + 1}of{N}" for i, r in enumerate(P)] + [D + '/outro']
@@ -316,6 +328,7 @@ def assemble(month):
     out = f'{HERE}/pocketfuzzy_monthly_{month}.mp4'
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', D + '/list.txt', '-i', D + '/all.wav', '-map', '0:v',
                     '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', out], check=True)
+    if os.path.getsize(out) > MAX_MB * 1e6: shrink(out, t)
     for (a, _), (b, n) in zip(chap, chap[1:]):
         if b - a < 10: print(f'WARNING: the chapter before "{n}" is under 10s; YouTube will ignore all chapters')
     mon = month_name(month); mins = round(t / 60)
