@@ -29,4 +29,5 @@ def main(v):
             (fade(run[int(1.0 * SR):int((1.0 + sp) * SR)], 0.02, 0.01), dur - sp, 0.34, 0.1)]
     A.build(dur, [(f'hf84/vo_{v}.wav', 0.0)], sfx, f'hf84/mix_{v}.wav', style='jazz', loop=True)
     x, _ = sf.read(f'hf84/mix_{v}.wav'); print(v, 'mix', round(len(x) / SR, 2), 's  rms dB', round(20 * np.log10(np.sqrt((x ** 2).mean())), 1))
-for v in sys.argv[1:]: main(v)
+if __name__ == "__main__":
+    for v in sys.argv[1:]: main(v)
