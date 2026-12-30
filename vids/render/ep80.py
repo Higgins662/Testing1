@@ -60,13 +60,19 @@ def pebble(d, x, y, r, i, outline=5):
     d.ellipse([x - r * 0.5, y - r * 0.52, x - r * 0.05, y - r * 0.22], fill=tuple(min(255, v + 34) for v in c))
 
 def pile_pts(cx, base_y, width, height, n, seed):
-    """pebble centres for a dome-shaped pile, drawn back to front"""
+    """pebble centres for a solid heap: packed rows, each resting on the one below, drawn back (top) to front (bottom).
+    n sets how fine the stones are; radii are returned so neighbours overlap and nothing hangs in the air."""
     rng = random.Random(seed)
-    pts = []
-    for _ in range(n):
-        u = rng.uniform(-1, 1)
-        top = base_y - height * (1 - u * u) ** 0.8
-        pts.append((cx + u * width / 2, rng.uniform(top, base_y), rng.uniform(15, 22)))
+    r = max(13.0, min(24.0, math.sqrt(width * height * 0.9 / max(1, n)) * 0.62))
+    pts, y, k = [], base_y, 0
+    while y > base_y - height + r * 0.4 or k == 0:
+        h = (base_y - y) / max(1.0, height)
+        half = max(0.0, width / 2 * (1 - h) ** 0.62 - r * 0.5)
+        m = max(1, int(round(2 * half / (r * 1.5))) + 1)
+        for j in range(m):
+            x = cx + (0 if m == 1 else lerp(-half, half, j / (m - 1))) + (r * 0.35 if k % 2 and m > 1 else 0)
+            pts.append((x + rng.uniform(-0.18, 0.18) * r, y + rng.uniform(-0.12, 0.12) * r, r * rng.uniform(0.92, 1.12)))
+        y -= r * 1.02; k += 1
     pts.sort(key=lambda p: p[1])
     return pts
 
@@ -202,22 +208,27 @@ def _beach():
     img = bg_canvas([(0, (156, 206, 238)), (0.45, (226, 238, 246)), (1, (196, 206, 214))], glows=[(540, 820, 560, (255, 246, 220), 0.5)])
     return downsample(img, W, H)
 CLOSE = _beach()
-NEST_PTS = pile_pts(520, 1040, 500, 280, 80, 11)
+NEST_PTS = pile_pts(500, 1060, 540, 290, 80, 11)
+NEST_UP = sorted(NEST_PTS, key=lambda p: -p[1])        # laid from the ground up
+_g = random.Random(21); GRIT = [(_g.uniform(0, 1080), _g.uniform(1020, 1900), _g.uniform(3, 8)) for _ in range(90)]
 
 def s2(tl, frame, sd):        # PEBBLE NESTS: a penguin drops pebble after pebble and the pile grows
     img = CLOSE.copy()
     d = ImageDraw.Draw(img)
-    d.ellipse([170, 1000, 910, 1090], fill=GRAVEL, outline=OUT, width=6)
-    n_in = int(lerp(10, len(NEST_PTS), ease(seg(tl, 0.0, sd - 0.3))))
-    for i, (x, y, r) in enumerate(NEST_PTS[:n_in] if False else sorted(NEST_PTS[:n_in], key=lambda p: p[1])):
-        pebble(d, x, y, r * 1.35, i)
+    d.rectangle([-10, 1000, 1090, 1930], fill=GRAVEL); d.line([(-10, 1000), (1090, 1000)], fill=OUT, width=6)
+    for gx, gy, gr in GRIT: d.ellipse([gx - gr, gy - gr * 0.6, gx + gr, gy + gr * 0.6], fill=GRAVEL_D)
+    n_in = int(lerp(14, len(NEST_UP), ease(seg(tl, 0.0, sd - 0.3))))
+    here = NEST_UP[:n_in]
+    for i, (x, y, r) in sorted(enumerate(here), key=lambda q: q[1][1]):
+        pebble(d, x, y, r * 1.12, i)
+    top_y = min(y for x, y, r in here if abs(x - 560) < 60) - 26
     cyc = frac(tl / 0.7)                           # one pebble every 0.7s
     put_pg(img, frame, 'drop' if cyc > 0.45 else 'carry', 860, 1120, 0.9, bob=0.5 * math.sin(tl * 9), flip=True)
     if cyc > 0.45:                                 # the pebble falls from the beak onto the pile
         u = ease_in(seg(cyc, 0.45, 0.9))
-        pebble(d, lerp(706, 600, u), lerp(812, lerp(1000, 770, ease(seg(tl, 0, sd - 0.3))), u), 30, 1)
+        pebble(d, lerp(706, 560, u), lerp(812, top_y, u), 24, 1)
     if cyc > 0.88:
-        sparkle(img, 600, lerp(1000, 770, ease(seg(tl, 0, sd - 0.3))), 30 * math.sin(math.pi * seg(cyc, 0.88, 1)))
+        sparkle(img, 560, top_y, 30 * math.sin(math.pi * seg(cyc, 0.88, 1)))
     tag(img, 400, 700, 'ADÉLIE PENGUIN', col=HL, s=1.0 * ease_back(seg(tl, 0.15, 0.4)))
     overlay(img, 'PEBBLE NESTS', ease_back(seg(tl, 0.05, 0.35)))
     return img
@@ -232,10 +243,10 @@ TALL_PTS = pile_pts(780, 1040, 400, 250, 60, 6)
 def s3(tl, frame, sd):        # HIGH AND DRY: snowmelt rises; the egg on the low pile gets wet, the tall pile's stays dry
     img = MELT.copy()
     d = ImageDraw.Draw(img)
-    for i, (x, y, r) in enumerate(LOW_PTS): pebble(d, x, y, r * 1.25, i)
-    for i, (x, y, r) in enumerate(TALL_PTS): pebble(d, x, y, r * 1.25, i + 2)
+    for i, (x, y, r) in enumerate(LOW_PTS): pebble(d, x, y, r * 1.12, i)
+    for i, (x, y, r) in enumerate(TALL_PTS): pebble(d, x, y, r * 1.12, i + 2)
     d.ellipse([235, 918, 325, 1000], fill=EGG, outline=OUT, width=6)                         # low egg
-    d.ellipse([735, 690, 825, 772], fill=EGG, outline=OUT, width=6)                          # tall egg
+    d.ellipse([735, 698, 825, 790], fill=EGG, outline=OUT, width=6)                          # tall egg
     lvl = lerp(1080, 985, ease(seg(tl, 0.15, 1.3)))
     lay = Image.new('RGBA', img.size, (0, 0, 0, 0))
     ld = ImageDraw.Draw(lay)
@@ -263,31 +274,28 @@ def _wide():
         rng = random.Random(12)
         pen.poly([(-40, 710), (160, 560), (320, 640), (460, 590), (600, 700)], SNOW, w=6, amp=2)
         pen.poly([(-40, 860), (1120, 850), (1120, 1960), (-40, 1960)], GRAVEL, w=6, amp=1)
-        pen.poly([(700, 846), (1120, 840), (1120, 1060), (860, 1020), (720, 920)], (196, 190, 184), w=5, amp=1.2)  # the open beach
-        for _ in range(70):                                                                                         # loose pebbles there
-            x, y = rng.uniform(740, 1080), rng.uniform(860, 1030)
-            if (x - 740) * 0.6 < (y - 850) * 0.0 - 20: continue
-            r = rng.uniform(7, 13)
-            pen.ell(x, y, r, r * 0.75, fill=rng.choice(PEB), w=3, amp=0.3)
-        for k in range(14):                                                                                         # the crowded colony
-            x, y = 70 + (k % 5) * 120 + (k // 5) * 40, 960 + (k // 5) * 160 + rng.uniform(-20, 20)
-            pen.ell(x, y, 50, 18, fill=GRAVEL_D, w=4, amp=0.5)
+        pen.poly([(760, 850), (1120, 842), (1120, 1130), (900, 1080), (780, 980)], (226, 214, 188), w=6, amp=1.2)  # the open beach, outside the colony
+        for x, y, r in pile_pts(960, 1010, 230, 90, 34, 9): pen.ell(x, y, r, r * 0.78, fill=rng.choice(PEB), w=4, amp=0.3)   # heap of fresh pebbles
+        for _ in range(26):
+            x, y = rng.uniform(850, 1080), rng.uniform(870, 1040)
+            pen.ell(x, y, 9, 7, fill=rng.choice(PEB), w=3, amp=0.3)
     return make_sprite(W, H, fn, seed=3, base=img)
 WIDE = _wide()
-SMALL = [(70 + (k % 5) * 120 + (k // 5) * 40, 960 + (k // 5) * 160) for k in range(14)]
+SMALL = [(75 + (k % 4) * 135 + (k // 4) % 2 * 50, 960 + (k // 4) * 150) for k in range(12)]
 
 def s4(tl, frame, sd):        # FRESH ROCKS: wide view; a crowded colony on the left, an open pebble beach outside it
     img = WIDE.copy()
     for k, (x, y) in enumerate(SMALL):
-        put_pg(img, frame, 'look', x, y + 8, 0.26, bob=0.4 * math.sin(tl * 3 + k), flip=k % 2 == 0, off=k)
+        put_pg(img, frame, 'look', x, y - 6, 0.27, bob=0.4 * math.sin(tl * 3 + k), flip=k % 2 == 0, off=k)
+        paste(img, NEST_S[boil(frame, off=k)], x, y - 18, 0.27)              # each on its own pebble nest
     d = ImageDraw.Draw(img)
     u = ease(seg(tl, 0.25, 1.2))
-    pts = [(lerp(600, 900, v), 900 - 220 * math.sin(math.pi * v)) for v in [i / 24 for i in range(int(24 * u) + 1)]]
+    pts = [(lerp(560, 930, v), lerp(900, 915, v) - 230 * math.sin(math.pi * v)) for v in [i / 24 for i in range(int(24 * u) + 1)]]
     for i in range(0, len(pts) - 1, 2):            # a dotted path out of the colony
         d.line([pts[i], pts[i + 1]], fill=OUT, width=14); d.line([pts[i], pts[i + 1]], fill=(255, 255, 255), width=8)
     for j in range(5):
-        sparkle(img, 780 + j * 60, 900 + 30 * math.sin(j * 2), 24 * abs(math.sin(tl * 3 + j)))
-    tag(img, 880, 1100, 'FRESH ROCKS', col=HL, s=ease_back(seg(tl, 0.8, 1.1)))
+        sparkle(img, 870 + j * 45, 930 + 30 * math.sin(j * 2), 24 * abs(math.sin(tl * 3 + j)))
+    tag(img, 900, 1130, 'FRESH ROCKS', col=HL, s=ease_back(seg(tl, 0.8, 1.1)))
     overlay(img, 'OUT THERE!', ease_back(seg(tl, 0.05, 0.35)))
     return camera(img, lerp(1.0, 1.08, ease(seg(tl, 0.0, sd))), 760, 960)
 
